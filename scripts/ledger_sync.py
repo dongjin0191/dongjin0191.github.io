@@ -12,7 +12,7 @@
   1. 원본 HTML에서 <!--ORIG-->…<!--/ORIG--> (Claude 원본 주소) 를 지운다.
   2. 입력 버튼(+, 월 점검표, 알림 붙여넣기)을 숨긴다.
   3. db 내용을 읽기 전용 window.claude 로 넣는다.
-  4. ledger/index.html 첫 줄(앱 설치용 head)과 서비스워커 등록을 유지한다.
+  4. ledger/index.html 첫 줄(앱 설치용 head), PC 바탕화면 아이콘 버튼, 서비스워커 등록을 유지한다.
   5. 내용이 바뀌었으면 ledger/sw.js 캐시 번호(ledger-vN)를 올린다.
 """
 import json, os, re, sys, datetime
@@ -21,6 +21,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'ledger', 'index.html')
 SW = os.path.join(ROOT, 'ledger', 'sw.js')
 COLS = ['entries', 'balances', 'sheet', 'walletlog']
+PCBTN = ("<style>#pcdl{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px;padding:11px 14px;border-radius:12px;"
+         "background:#c0563a;color:#fff;font-weight:700;font-size:15px;text-decoration:none;box-shadow:var(--shadow)}#pcdl:hover{filter:brightness(1.08)}"
+         "#pcdl img{width:26px;height:26px;border-radius:6px}#pcmsg{margin:-4px 0 10px;font-size:13px;color:var(--ink2);text-align:center}"
+         "@media (max-width:700px),(pointer:coarse){#pcdl,#pcmsg{display:none!important}}@media (display-mode:standalone){#pcdl,#pcmsg{display:none!important}}</style>\n"
+         "<script>(function(){var w=document.querySelector('.wrap');if(!w)return;"
+         "var a=document.createElement('a');a.id='pcdl';a.href='RaphaLedger_Install.bat';a.download='RaphaLedger_Install.bat';"
+         "a.innerHTML='<img src=\"icon-192.png\" alt=\"\">PC 바탕화면 아이콘 받기';"
+         "var m=document.createElement('div');m.id='pcmsg';m.hidden=true;"
+         "m.innerHTML='받은 <b>RaphaLedger_Install.bat</b> 파일을 더블클릭하면 바탕화면에 <b>라파네 가계부</b> 아이콘이 생깁니다. (파란 경고 창이 뜨면 <b>추가 정보 → 실행</b>)';"
+         "a.addEventListener('click',function(){m.hidden=false});"
+         "w.insertBefore(m,w.firstChild);w.insertBefore(a,m)})()</script>\n")
 SWREG = ("<script>if('serviceWorker' in navigator&&location.protocol==='https:')"
          "{navigator.serviceWorker.register('sw.js').catch(function(){})}</script></body></html>\n")
 
@@ -76,7 +87,7 @@ def main():
     body = body.replace(marker, shim(snap, stamp) + marker + '\n' + note, 1)
     old = open(OUT, encoding='utf8').read()
     head = old.split('\n', 1)[0]
-    new = head + '\n' + body + '\n' + SWREG
+    new = head + '\n' + body + '\n' + PCBTN + SWREG
 
     def norm(s):  # 시각만 다른 경우는 바뀐 것으로 보지 않는다
         return re.sub(r'\d{4}-\d\d-\d\d \d\d:\d\d', '', s)
