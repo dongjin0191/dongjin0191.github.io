@@ -93,6 +93,8 @@ button.mh.pastm{color:var(--muted)}
 .steps li{margin:3px 0}
 .note{margin:0;font-size:13px;color:var(--muted)}
 @media (display-mode:standalone){#install,#copy{display:none}}
+#pcdl{text-decoration:none}
+@media (max-width:700px),(pointer:coarse){#pcdl{display:none}}
 @media (max-width:800px){.steps{grid-template-columns:1fr}}
 @media (max-width:1000px){.main{grid-template-columns:1fr}}
 @media (max-width:700px){
@@ -110,6 +112,7 @@ button.mh.pastm{color:var(--muted)}
     <div><div class="tline"><h1><img src="icon-192.png" alt="">라파일정표</h1>
       <button class="act" id="copy" type="button">주소 복사</button>
       <button class="act" id="install" type="button">홈 화면에 앱 설치</button>
+      <a class="act" id="pcdl" href="RaphaSchedule_Install.bat" download="RaphaSchedule_Install.bat">PC 바탕화면 아이콘 받기</a>
       <button class="act" id="subbtn" type="button">폰 캘린더에 구독</button></div>
       <div class="today" id="today"></div></div>
     <div class="legend" id="legend"></div>
@@ -120,7 +123,9 @@ button.mh.pastm{color:var(--muted)}
     <div class="steps">
       <div data-os="ios"><h3>아이폰 (Safari)</h3><ol><li>이 주소를 <b>Safari</b>에서 엽니다.</li><li>아래쪽 <b>공유 버튼(□↑)</b>을 누릅니다.</li><li><b>홈 화면에 추가</b> → <b>추가</b>.</li></ol></div>
       <div data-os="android"><h3>갤럭시 (Chrome·삼성 인터넷)</h3><ol><li>이 주소를 <b>Chrome</b> 또는 <b>삼성 인터넷</b>에서 엽니다.</li><li>오른쪽 위 <b>⋮</b> (삼성 인터넷은 아래 <b>≡</b>)를 누릅니다.</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b> → <b>설치</b>.</li></ol></div>
-      <div data-os="pc"><h3>PC (Chrome·Edge)</h3><ol><li>이 주소를 Chrome 또는 Edge에서 엽니다.</li><li>주소창 오른쪽 <b>설치 아이콘(⊕)</b> 또는 <b>⋮ → 앱 → 이 사이트를 앱으로 설치</b>.</li><li>바탕화면·작업표시줄에 ‘라파일정표’ 아이콘이 생깁니다.</li></ol></div>
+      <div data-os="pc"><h3>PC (Chrome·Edge)</h3><ol><li>이 주소를 Chrome 또는 Edge에서 엽니다.</li><li>주소창 오른쪽 <b>설치 아이콘(⊕)</b> 또는 <b>⋮ → 앱 → 이 사이트를 앱으로 설치</b>.</li><li>바탕화면·작업표시줄에 ‘라파일정표’ 아이콘이 생깁니다.</li></ol>
+        <p class="note" style="margin-top:8px"><b>또는</b> 아래 파일을 받아 <b>더블클릭</b>하면 바탕화면에 라파일정표 아이콘 바로가기가 생깁니다. (파란 경고창이 뜨면 <b>추가 정보 → 실행</b>, 다운로드 경고는 <b>유지</b>)</p>
+        <a class="act sm" href="RaphaSchedule_Install.bat" download="RaphaSchedule_Install.bat" style="margin-top:6px;display:inline-block">PC 바로가기 설치파일 받기</a></div>
     </div>
     <p class="note">로그인 없이 바로 열리고, 한 번 연 뒤에는 인터넷이 없어도 열립니다.</p>
   </div>
@@ -249,6 +254,7 @@ $('install').onclick=async()=>{
   document.querySelector('.steps').style.gridTemplateColumns='1fr';
   $('guide').hidden=false;$('guide').scrollIntoView({behavior:'smooth',block:'start'});
 };
+$('pcdl').addEventListener('click',()=>{setTimeout(()=>{document.querySelectorAll('.steps>div').forEach(d=>d.hidden=d.dataset.os!=='pc');document.querySelector('.steps').style.gridTemplateColumns='1fr';$('guide').hidden=false;$('guide').scrollIntoView({behavior:'smooth',block:'start'})},300)});
 $('gclose').onclick=()=>{$('guide').hidden=true};
 $('subbtn').onclick=()=>{$('sub').hidden=false;$('sub').scrollIntoView({behavior:'smooth',block:'start'})};
 $('sclose').onclick=()=>{$('sub').hidden=true};
