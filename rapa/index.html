@@ -58,6 +58,14 @@ a.app div{min-width:0}
 #how .note{margin:14px 0 0;font-size:12.5px;color:#7a5a20;background:#fbf4e6;border-radius:9px;padding:10px 12px;line-height:1.6;display:none}
 #how .note.show{display:block}
 #how .close{margin-top:16px;width:100%;border:0;border-radius:11px;padding:13px;background:#1d2433;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+#up{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0 0;padding:10px 14px}
+#up .uh{font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:4px}
+#up a{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:14px}
+#up a:first-of-type{border-top:0}
+#up i{flex:none;width:8px;height:8px;border-radius:50%;align-self:center}
+#up .ud{flex:none;width:76px;font-weight:700}
+#up .ut{flex:1;min-width:0}
+#up .dd{flex:none;font-size:12px;color:var(--ink2)}
 .hdicon{width:64px;height:64px;border-radius:15px;display:block;margin:0 auto 10px;box-shadow:0 4px 14px #0006}
 </style>
 </head>
@@ -118,6 +126,24 @@ GROUPS.forEach(function(g){
   h+='</div>';
 });
 document.getElementById('list').innerHTML=h;
+// 라파일정표(events.json)에서 다가오는 일정을 읽어 '라파일정' 칸 아래에 보여 준다. 일정표를 고치면 여기도 자동으로 바뀐다.
+(function(){
+  var CC={p:'#ff5a5f',n:'#4c9bff',d:'#ffa43a',h:'#3ccf74',g:'#b07cff'},DOW='일월화수목금토';
+  function pd(s){var a=s.split('-');return new Date(+a[0],a[1]-1,+a[2])}
+  function ft(t){var a=t.split(':'),h=+a[0];return (h<12?'오전 ':h<18?'오후 ':'밤 ')+(h%12||12)+':'+a[1]}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function load(){fetch('../rapa-schedule/events.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+    var n=new Date(),T=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+    var ev=(j.events||[]).map(function(e){return{s:pd(e.date),u:pd(e.until||e.date),e:e}}).filter(function(x){return x.u>=T}).sort(function(a,b){return a.s-b.s||(a.e.time||'').localeCompare(b.e.time||'')}).slice(0,6);
+    var g=document.querySelector('#list .grid');if(!g)return;
+    var box=document.getElementById('up');if(!box){box=document.createElement('div');box.id='up';g.parentNode.insertBefore(box,g.nextSibling)}
+    var h='<div class="uh">다가오는 일정</div>';
+    if(!ev.length)h+='<div class="dd">예정된 일정이 없습니다.</div>';
+    ev.forEach(function(x){var e=x.e,d=Math.round((x.s-T)/864e5);
+      h+='<a href="../rapa-schedule/"><i style="background:'+(CC[e.cat]||CC.p)+'"></i><span class="ud">'+(x.s.getMonth()+1)+'/'+x.s.getDate()+' ('+DOW[x.s.getDay()]+')</span><span class="ut">'+esc(e.title)+(e.time?' · '+ft(e.time):'')+'</span><span class="dd">'+(d<=0?'오늘':'D-'+d)+'</span></a>'});
+    box.innerHTML=h}).catch(function(){})}
+  load();document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
+})();
 function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2200)}
 function copy(u){function old(){var x=document.createElement('textarea');x.value=u;x.setAttribute('readonly','');x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}x.remove();toast(ok?'주소를 복사했어요. 카톡에 붙여넣기 하세요':u)}
  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(u).then(function(){toast('주소를 복사했어요. 카톡에 붙여넣기 하세요')},old)}else old()}
