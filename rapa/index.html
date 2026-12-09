@@ -126,6 +126,8 @@ GROUPS.forEach(function(g){
   h+='</div>';
 });
 document.getElementById('list').innerHTML=h;
+// 혈당 카드 아래 글씨를 최신 공복혈당과 식단관리 날짜로 바꾼다 (glucose/latest.json).
+(function(){function g(){fetch('../glucose/latest.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var el=document.querySelector('a.app[href="../glucose/"] small');if(!el)return;var a=j.date.split('-'),d=new Date(+a[0],a[1]-1,+a[2]),s=(d.getMonth()+1)+'/'+d.getDate()+' 공복 '+j.fasting+(j.insulin!=null?' · 인슐린 '+j.insulin:'');if(j.diet_start){var b=j.diet_start.split('-'),t=new Date();t.setHours(0,0,0,0);var n=Math.round((t-new Date(+b[0],b[1]-1,+b[2]))/864e5)+1;if(n>=1)s+=' · 식단관리 '+n+'일째'}el.textContent=s;el.style.color=j.fasting>180?'#c93c3c':''}).catch(function(){})}g();document.addEventListener('visibilitychange',function(){if(!document.hidden)g()})})();
 // 라파일정표(events.json)에서 다가오는 일정을 읽어 '라파일정' 칸 아래에 보여 준다. 일정표를 고치면 여기도 자동으로 바뀐다.
 (function(){
   var CC={p:'#ff5a5f',n:'#4c9bff',d:'#ffa43a',h:'#3ccf74',g:'#b07cff'},DOW='일월화수목금토';
