@@ -162,7 +162,7 @@ footer{text-align:center;font-size:12px;color:#62778a;padding:10px 16px 30px;lin
 </div></div>
 <main id="main"></main>
 <main><section class="sec" id="playlists"><div class="sech"><h2>채널 재생목록</h2><span>유튜브에서 열기</span></div><div class="pls" id="pls"></div></section></main>
-<footer>화기총티비(@화기총) 영상 56개 기준 · 2026년 12월 13일 정리 · 분류와 순서는 유튜브 재생목록 기준<br>날짜는 영상 제목에 적힌 날짜입니다. 버튼을 누르면 유튜브에서 바로 열립니다.</footer>
+<footer>화기총티비(@화기총) 영상 56개 기준 · 2026년 12월 13일 정리 · 분류는 유튜브 재생목록 기준 · 각 분류는 시간순(오래된 것부터)<br>날짜는 영상 제목에 적힌 날짜입니다. 버튼을 누르면 유튜브에서 바로 열립니다.</footer>
 <button id="top" aria-label="맨 위로">↑</button>
 <div class="ios" id="ios" role="dialog" aria-modal="true" aria-labelledby="iosh"><div><h3 id="iosh">홈 화면에 추가하기</h3><ol id="iosol"></ol><button type="button" id="iosx">확인</button></div></div><div class="toast" id="toast" role="status"></div>
 <script>
@@ -173,7 +173,8 @@ const st={c:'all',y:'all',q:''};
 const fmtDur=s=>{if(!s)return'';const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 const fmtDate=d=>d?d.replace(/^(\d{4})-(\d\d)-(\d\d)$/,(_,y,m,dd)=>`${y}.${m}.${dd}`):'날짜 미상';
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const vids=D.videos.slice().sort((a,b)=>(b.d||'0').localeCompare(a.d||'0'));
+const chrono=(a,b)=>(a.d||'9999').localeCompare(b.d||'9999')||(b.o??-1)-(a.o??-1);
+const vids=D.videos.slice().sort(chrono);
 const years=[...new Set(vids.filter(v=>v.d).map(v=>v.d.slice(0,4)))].sort().reverse();
 const tot=vids.reduce((a,v)=>a+v.dur,0);
 document.getElementById('stats').innerHTML=`<span>영상 <b>${vids.filter(v=>v.id).length}</b>개</span><span>분류 <b>${D.cats.length}</b>개</span><span>총 <b>${Math.round(tot/3600)}</b>시간 분량</span>`;
@@ -187,10 +188,10 @@ const chips=document.getElementById('chips');const base=vids.filter(match);
 const cnt=k=>k==='all'?base.length:base.filter(v=>v.tags.includes(k)).length;
 chips.innerHTML=[['all','전체'],...D.cats].map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${st.c===k}">${n}<small>${cnt(k)}</small></button>`).join('');
 const main=document.getElementById('main');
-const list=st.c==='all'?base:base.filter(v=>v.tags.includes(st.c)).sort((a,b)=>(a.c===st.c?a.o??999:999)-(b.c===st.c?b.o??999:999));
+const list=st.c==='all'?base:base.filter(v=>v.tags.includes(st.c)).sort(chrono);
 if(!list.length){main.innerHTML='<div class="empty">조건에 맞는 영상이 없습니다.</div>';return}
 if(st.c==='all'&&!st.q){
-main.innerHTML=D.cats.map(([k,n])=>{const l=base.filter(v=>v.c===k).sort((a,b)=>(a.o??999)-(b.o??999));if(!l.length)return'';const all=opened.has(k)||l.length<=LIMIT;
+main.innerHTML=D.cats.map(([k,n])=>{const l=base.filter(v=>v.c===k).sort(chrono);if(!l.length)return'';const all=opened.has(k)||l.length<=LIMIT;
 return `<section class="sec" id="s-${k}"><div class="sech"><h2>${n}</h2><span>${l.length}개</span></div><div class="grid">${(all?l:l.slice(0,LIMIT)).map(card).join('')}</div>${all?'':`<button class="more" data-more="${k}">${n} 영상 ${l.length-LIMIT}개 더 보기 ▾</button>`}</section>`}).join('');
 }else{
 main.innerHTML=`<section class="sec"><div class="sech"><h2>${st.c==='all'?'검색 결과':catName[st.c]}</h2><span>${list.length}개</span></div><div class="grid">${list.map(card).join('')}</div></section>`}
