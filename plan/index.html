@@ -183,7 +183,7 @@ function person(p){
 var CATS=[
  ['day','일일','가족 한 사람씩 하루 일과'],
  ['week','주간','요일마다 정해진 일정',['월요일','화요일','수요일','목요일','금요일','토요일','일요일']],
- ['month','월간','이달의 날짜별 일정'],
+ ['month','월간','날짜별 가족 일정 (아빠 일정은 라파일정표에서 자동으로 함께 보임)'],
  ['term','학기간','시험·학교 일정',['1학기 중간고사','1학기 기말고사','2학기 중간고사','2학기 기말고사','기타 학교 일정']],
  ['vac','방학기간','여름·겨울 방학 계획',['여름방학','겨울방학']],
  ['yt','가족유튜브','가족 영상 계획과 링크'],
@@ -192,7 +192,7 @@ var CATS=[
  ['etc','기타','그 밖의 가족 일정']
 ];
 var cat='day';
-var WHO={all:['가족','#2a1f25','#ece4e1'],mom:['유미','var(--mom)','var(--mom-soft)'],jina:['진아','var(--jina)','var(--jina-soft)'],jun:['준형','var(--jun)','var(--jun-soft)']};
+var WHO={all:['가족','#2a1f25','#ece4e1'],dad:['아빠','#b8892f','#f6ecd8'],mom:['유미','var(--mom)','var(--mom-soft)'],jina:['진아','var(--jina)','var(--jina-soft)'],jun:['준형','var(--jun)','var(--jun-soft)']};
 function cats(){
   var el=document.getElementById('cats');
   el.innerHTML=CATS.map(function(c){var n=c[0]==='day'?'':fixed(c[0]).length+get('plan.c.'+c[0],[]).length;return '<button type="button" data-c="'+c[0]+'"'+(c[0]===cat?' class="on"':'')+'>'+c[1]+(n?'<small>'+n+'</small>':'')+'</button>'}).join('');
@@ -226,10 +226,15 @@ function catView(c,v){
     var a=get(key,[]);a.push({id:Date.now(),sub:sub?q('.cs').value:'',who:q('.cw').value,when:q('.cn').value.trim(),text:t});put(key,a);render()};
 }
 // family.js의 고정 일정(FIX)을 목록 모양으로 바꾼다. 월간은 지난 날짜를 숨긴다.
+// 아빠(라파) 일정은 라파일정표(rapa-schedule/events.json)가 원본이다. 여기서는 읽어서 월간에 함께 보여 준다.
+var DAD=[];
+function loadDad(){fetch('../rapa-schedule/events.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+  DAD=(j.events||[]).map(function(e){var u=e.until?e.until.split('-'):null;return {date:e.date,end:e.until||e.date,time:e.time,who:'dad',text:e.title+(u?' (~'+(+u[1])+'/'+(+u[2])+')':'')+(e.label?' · '+e.label:'')}});render()}).catch(function(){})}
 function fixed(c){
-  if(typeof FIX==='undefined'||!FIX[c])return [];
+  var src=((typeof FIX!=='undefined'&&FIX[c])||[]).concat(c==='month'?DAD:[]);
+  if(!src.length)return [];
   var n=new Date(),T=n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2);
-  return FIX[c].filter(function(x){return !x.date||x.date>=T}).map(function(x,i){
+  return src.filter(function(x){return !x.date||(x.end||x.date)>=T}).map(function(x,i){
     var when=x.when||'';
     if(x.date){var a=x.date.split('-'),d=new Date(+a[0],a[1]-1,+a[2]);when=(+a[1])+'/'+(+a[2])+' ('+'일월화수목금토'[d.getDay()]+')'+(x.time?' '+x.time:'')}
     return {id:'f'+i,fix:1,k:(x.date||'')+(x.time||''),sub:x.sub||'',who:x.who||'all',when:when,text:x.text}});
@@ -245,7 +250,7 @@ function render(){
 }
 cat='day';
 if(PHOTOS.length){var ph=document.getElementById('photos');ph.innerHTML=PHOTOS.map(function(s){return '<img src="'+s+'" alt="라파네 가족사진" loading="lazy">'}).join('');ph.hidden=false}
-render();setInterval(function(){var a=document.activeElement;if(!(a&&a.tagName==='INPUT'))render()},60000);
+render();loadDad();document.addEventListener('visibilitychange',function(){if(!document.hidden)loadDad()});setInterval(function(){var a=document.activeElement;if(!(a&&a.tagName==='INPUT'))render()},60000);
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){})}
 </script>
 </body>
