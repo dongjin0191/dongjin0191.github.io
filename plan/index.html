@@ -95,6 +95,27 @@ form button{flex:1 1 100%;border:0;border-radius:11px;padding:12px;color:#fff;fo
 #sync form{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px}
 #sync form p{margin:0 0 4px;font-size:14px;flex:1 1 100%}
 #sync form small{flex:1 1 100%;color:#d63c3c}
+/* 월간 달력 */
+.cal{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:10px 8px 8px;overflow:hidden}
+.calh{display:flex;align-items:center;gap:6px;padding:0 4px 8px}
+.calh b{font-size:18px;font-weight:800;flex:1}
+.calh button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;min-width:34px;height:32px;padding:0 10px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line)}
+.calg .dw{font-size:11.5px;font-weight:700;color:var(--muted);text-align:center;padding:6px 0}
+.calg .dw:first-child,.calg .cd:nth-child(7n+1) .n{color:#d63c3c}
+.calg .dw:nth-child(7),.calg .cd:nth-child(7n) .n{color:#2f74d0}
+.calg .cd{min-height:74px;border-top:1px solid var(--line);padding:3px 2px;cursor:pointer;min-width:0}
+.calg .cd.out{opacity:.38}
+.calg .cd.sel{background:#f3ede9}
+.calg .n{display:inline-block;font-size:12px;font-weight:700;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;margin:0 0 2px 2px}
+.calg .cd.today .n{background:var(--ink);color:#fff!important}
+.calg .ev{display:block;font-size:10.5px;line-height:1.35;padding:1px 3px;margin-bottom:2px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:clip;font-weight:600}
+.calg .more{display:block;font-size:10px;color:var(--muted);padding-left:3px}
+.cald{margin-top:10px}
+.cald h3{font-size:14px;margin:0 4px 6px}
+.calleg{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:11.5px;color:var(--muted);padding:8px 4px 0}
+.calleg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+@media (min-width:600px){.calg .cd{min-height:92px}.calg .ev{font-size:11.5px}}
 footer{margin-top:22px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6}
 </style>
 </head>
@@ -108,6 +129,7 @@ footer{margin-top:22px;text-align:center;font-size:12.5px;color:var(--muted);lin
 <div id="sync"></div>
 <div class="photos" id="photos" hidden></div>
 <div class="cats" id="cats"></div>
+<section id="s-cal"><div class="ctitle">달력</div><p class="chint">가족·아빠 일정과 매주 레슨을 한 달 달력으로</p><div id="calv"></div></section>
 <section id="s-day"><div class="ctitle">일일</div><p class="chint">가족 한 사람씩 하루 일과</p><div class="tabs" id="tabs"></div><div id="view"></div></section>
 <div id="secs"></div>
 <footer>항목을 누르면 체크됩니다. 체크는 날마다 새로 시작해요.<br><span id="foot">체크와 직접 추가한 일정은 이 휴대폰에만 저장돼요.</span></footer>
@@ -314,7 +336,54 @@ function render(){
   var y=window.scrollY;
   syncUI();cats();tabs();if(P[tab])person(tab);else{tab='all';all()}
   CATS.slice(1).forEach(function(c){catView(c,document.getElementById('s-'+c[0]))});
+  calView();
   window.scrollTo(0,y);
+}
+// ── 월간 달력 ── 엄마가 보낸 일정(FIX), 아빠 일정(DAD), 직접 추가한 월간·주간 일정을 날짜 칸에 모아 보여 준다.
+var CAL={y:new Date().getFullYear(),m:new Date().getMonth(),sel:null};
+function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function pdate(s){var a=s.split('-');return new Date(+a[0],a[1]-1,+a[2])}
+function calEvents(from,to){ // from·to: Date. 날짜(YYYY-MM-DD)별 일정 목록
+  var out={},F=ymd(from),T=ymd(to);
+  function add(k,e){if(k<F||k>T)return;(out[k]=out[k]||[]).push(e)}
+  var dated=((typeof FIX!=='undefined'&&FIX.month)||[]).concat(DAD);
+  dated.forEach(function(x){if(!x.date)return;var d=pdate(x.date),e=pdate(x.end||x.date);
+    for(var i=0;d<=e&&i<62;i++){add(ymd(d),{who:x.who||'all',time:x.time||'',text:x.text});d.setDate(d.getDate()+1)}});
+  // 직접 추가한 월간 일정: '12/20' 같은 날짜를 보고 있는 달 근처 해로 맞춘다.
+  L('plan.c.month').forEach(function(x){var m=/(\d{1,2})\s*[\/.월]\s*(\d{1,2})/.exec(x.when||'');if(!m)return;
+    [from.getFullYear(),to.getFullYear()].filter(function(v,i,a){return a.indexOf(v)===i}).forEach(function(y){add(ymd(new Date(y,+m[1]-1,+m[2])),{who:x.who||'all',time:'',text:x.text})})});
+  // 매주 일정
+  var DN=['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+  var wk=((typeof FIX!=='undefined'&&FIX.week)||[]).concat(L('plan.c.week'));
+  for(var d=new Date(from);d<=to;d.setDate(d.getDate()+1)){var n=DN[d.getDay()],k=ymd(d);
+    wk.forEach(function(x){if(x.sub===n)add(k,{who:x.who||'all',time:x.when||'',text:x.text,wk:1})})}
+  Object.keys(out).forEach(function(k){out[k].sort(function(a,b){return (a.wk||0)-(b.wk||0)||(a.time||'').localeCompare(b.time||'')})});
+  return out;
+}
+function calView(){
+  var v=document.getElementById('calv');if(!v)return;
+  var first=new Date(CAL.y,CAL.m,1),start=new Date(CAL.y,CAL.m,1-first.getDay()),last=new Date(CAL.y,CAL.m+1,0);
+  var end=new Date(last);end.setDate(last.getDate()+(6-last.getDay()));
+  var ev=calEvents(start,end),today=ymd(new Date()),sel=CAL.sel||(CAL.y===new Date().getFullYear()&&CAL.m===new Date().getMonth()?today:ymd(first));
+  var h='<div class="cal"><div class="calh"><b>'+CAL.y+'년 '+(CAL.m+1)+'월</b><button type="button" data-cm="-1" aria-label="이전 달">‹</button><button type="button" data-cm="0">오늘</button><button type="button" data-cm="1" aria-label="다음 달">›</button></div><div class="calg">';
+  '일월화수목금토'.split('').forEach(function(w){h+='<div class="dw">'+w+'</div>'});
+  for(var d=new Date(start);d<=end;d.setDate(d.getDate()+1)){var k=ymd(d),L2=ev[k]||[];
+    h+='<div class="cd'+(d.getMonth()!==CAL.m?' out':'')+(k===today?' today':'')+(k===sel?' sel':'')+'" data-d="'+k+'"><span class="n">'+d.getDate()+'</span>';
+    L2.slice(0,3).forEach(function(e){var w=WHO[e.who]||WHO.all;h+='<span class="ev" style="background:'+w[2]+';color:'+w[1]+'">'+esc(e.text)+'</span>'});
+    if(L2.length>3)h+='<span class="more">+'+(L2.length-3)+'</span>';
+    h+='</div>'}
+  h+='</div><div class="calleg">';
+  ['all','dad','mom','jina','jun'].forEach(function(k){var w=WHO[k];h+='<span><i style="background:'+w[1]+'"></i>'+w[0]+'</span>'});
+  h+='</div></div>';
+  var sd=pdate(sel),sl=calEvents(sd,sd)[sel]||[];
+  h+='<div class="cald"><h3>'+(sd.getMonth()+1)+'월 '+sd.getDate()+'일 '+'일월화수목금토'[sd.getDay()]+'요일</h3>';
+  if(!sl.length)h+='<div class="card empty" style="padding:14px">이날은 일정이 없어요.</div>';
+  else{h+='<ul class="card">';sl.forEach(function(e){var w=WHO[e.who]||WHO.all;
+    h+='<li style="cursor:default"><span class="who" style="color:'+w[1]+';background:'+w[2]+'">'+w[0]+'</span>'+(e.time?'<span class="t" style="flex:0 0 auto">'+esc(e.time)+'</span>':'')+'<span class="w">'+esc(e.text)+(e.wk?' <small style="color:var(--muted)">(매주)</small>':'')+'</span></li>'});h+='</ul>'}
+  h+='</div>';
+  v.innerHTML=h;
+  v.querySelectorAll('[data-cm]').forEach(function(b){b.onclick=function(){var n=+b.dataset.cm;if(!n){var t=new Date();CAL.y=t.getFullYear();CAL.m=t.getMonth();CAL.sel=null}else{var t2=new Date(CAL.y,CAL.m+n,1);CAL.y=t2.getFullYear();CAL.m=t2.getMonth();CAL.sel=null}calView()}});
+  v.querySelectorAll('.cd').forEach(function(c){c.onclick=function(){CAL.sel=c.dataset.d;var dd=pdate(CAL.sel);if(dd.getMonth()!==CAL.m){CAL.y=dd.getFullYear();CAL.m=dd.getMonth()}calView()}});
 }
 cat='day';
 if(PHOTOS.length){var ph=document.getElementById('photos');ph.innerHTML=PHOTOS.map(function(s){return '<img src="'+s+'" alt="라파네 가족사진" loading="lazy">'}).join('');ph.hidden=false}
