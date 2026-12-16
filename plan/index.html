@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>라파네 가족 통합 일정</title>
 <style>
-/* 가족 한 사람씩 하루 일과표. 체크와 직접 추가한 일정은 이 기기에만 저장된다. */
+/* 가족 한 사람씩 하루 일과표. 직접 추가한 일정은 구글 시트에 함께 저장되고(SHEET_URL), 체크는 이 기기에만 저장된다. */
 :root{color-scheme:light;--bg:#f7f4f2;--paper:#fff;--ink:#2a1f25;--muted:#7b6f74;--line:#ece4e1;--done:#b8adb1;
   --mom:#d63c3c;--mom-soft:#fde8e6;--jina:#e0559a;--jina-soft:#fde7f1;--jun:#2f74d0;--jun-soft:#e5effc}
 *{box-sizing:border-box}
@@ -87,6 +87,14 @@ form input{font:inherit;font-size:15px;border:1px solid var(--line);border-radiu
 form input[type=time]{flex:1 1 110px}
 form input[type=text]{flex:1 1 100%}
 form button{flex:1 1 100%;border:0;border-radius:11px;padding:12px;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+#sync{margin:0 0 12px}
+#sync .on{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);padding:0 4px}
+#sync .on i{width:8px;height:8px;border-radius:50%;background:#2e9e5b;flex:none}
+#sync .on.bad i{background:#d9a21b}
+#sync .on button{margin-left:auto;border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+#sync form{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px}
+#sync form p{margin:0 0 4px;font-size:14px;flex:1 1 100%}
+#sync form small{flex:1 1 100%;color:#d63c3c}
 footer{margin-top:22px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6}
 </style>
 </head>
@@ -97,11 +105,12 @@ footer{margin-top:22px;text-align:center;font-size:12.5px;color:var(--muted);lin
   <div class="date" id="date"></div>
   <div class="gahun"><small>우리 집 가훈</small><b>Let it be in Jesus Christ</b><span>예수님 안에서 행동하자</span></div>
 </header>
+<div id="sync"></div>
 <div class="photos" id="photos" hidden></div>
 <div class="cats" id="cats"></div>
 <section id="s-day"><div class="ctitle">일일</div><p class="chint">가족 한 사람씩 하루 일과</p><div class="tabs" id="tabs"></div><div id="view"></div></section>
 <div id="secs"></div>
-<footer>항목을 누르면 체크됩니다. 체크는 날마다 새로 시작해요.<br>체크와 직접 추가한 일정은 이 휴대폰에만 저장돼요.</footer>
+<footer>항목을 누르면 체크됩니다. 체크는 날마다 새로 시작해요.<br><span id="foot">체크와 직접 추가한 일정은 이 휴대폰에만 저장돼요.</span></footer>
 </div>
 <script src="family.js"></script>
 <script>
@@ -118,7 +127,7 @@ function fmt(m){return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2)
 function items(p){
   var out=[];
   P[p].groups.forEach(function(g){g[1].forEach(function(a,i){out.push({id:g[0]+i,s:a[0],e:a[1],t:a[2],w:a[3],mark:a[4],g:g[0]})})});
-  get('plan.add.'+p,[]).forEach(function(a){out.push({id:'u'+a.id,s:a.s,e:a.e,t:fmt(a.s)+'~'+fmt(a.e),w:a.w,g:a.s<720?'아침':a.s<1140?'낮':'저녁',user:a.id})});
+  L('plan.add.'+p).forEach(function(a){out.push({id:'u'+a.id,s:a.s,e:a.e,t:fmt(a.s)+'~'+fmt(a.e),w:a.w,g:a.s<720?'아침':a.s<1140?'낮':'저녁',user:a.id})});
   return out.sort(function(a,b){return a.s-b.s});
 }
 function done(p){return get('plan.done.'+p+'.'+DAY,{})}
@@ -170,13 +179,13 @@ function person(p){
     document.getElementById('pg').style.width=(it.length?on/it.length*100:0)+'%';
   }
   v.querySelectorAll('li').forEach(function(li){li.onclick=function(e){
-    if(e.target.dataset.del){var a=get('plan.add.'+p,[]).filter(function(x){return String(x.id)!==e.target.dataset.del});put('plan.add.'+p,a);render();return}
+    if(e.target.dataset.del){delItem('plan.add.'+p,e.target.dataset.del);return}
     var id=li.dataset.id;if(dn[id])delete dn[id];else dn[id]=1;put('plan.done.'+p+'.'+DAY,dn);paint()}});
   document.getElementById('reset').onclick=function(){dn={};put('plan.done.'+p+'.'+DAY,dn);paint()};
   document.getElementById('add').onsubmit=function(e){e.preventDefault();
     var s=document.getElementById('fs').value.split(':'),en=document.getElementById('fe').value.split(':'),w=document.getElementById('fw').value.trim();if(!w)return;
     var sm=+s[0]*60+ +s[1],em=+en[0]*60+ +en[1];if(em<=sm)em=sm+30;
-    var a=get('plan.add.'+p,[]);a.push({id:Date.now(),s:sm,e:em,w:w});put('plan.add.'+p,a);render()};
+    addItem('plan.add.'+p,{id:String(Date.now()),s:sm,e:em,w:w})};
   paint();
 }
 // 분류별 일정: [id, 이름, 안내, 하위 구분(선택지)]
@@ -195,14 +204,14 @@ var cat='day';
 var WHO={all:['가족','#2a1f25','#ece4e1'],dad:['아빠','#b8892f','#f6ecd8'],mom:['유미','var(--mom)','var(--mom-soft)'],jina:['진아','var(--jina)','var(--jina-soft)'],jun:['준형','var(--jun)','var(--jun-soft)']};
 function cats(){
   var el=document.getElementById('cats');
-  el.innerHTML=CATS.map(function(c){var n=c[0]==='day'?'':fixed(c[0]).length+get('plan.c.'+c[0],[]).length;return '<button type="button" data-c="'+c[0]+'"'+(c[0]===cat?' class="on"':'')+'>'+c[1]+(n?'<small>'+n+'</small>':'')+'</button>'}).join('');
+  el.innerHTML=CATS.map(function(c){var n=c[0]==='day'?'':fixed(c[0]).length+L('plan.c.'+c[0]).length;return '<button type="button" data-c="'+c[0]+'"'+(c[0]===cat?' class="on"':'')+'>'+c[1]+(n?'<small>'+n+'</small>':'')+'</button>'}).join('');
   el.querySelectorAll('button').forEach(function(b){b.onclick=function(){cat=b.dataset.c;mark();var t=document.getElementById('s-'+cat);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}});
 }
 // 화면에 보이는 분류의 칩을 표시
 function mark(){document.querySelectorAll('#cats button').forEach(function(b){var on=b.dataset.c===cat;b.classList.toggle('on',on);if(on&&b.scrollIntoView)b.parentNode.scrollLeft=b.offsetLeft-16})}
 var lock=0;window.addEventListener('scroll',function(){clearTimeout(lock);lock=setTimeout(function(){var y=66,cur=CATS[0][0];CATS.forEach(function(c){var el=document.getElementById('s-'+c[0]);if(el&&el.getBoundingClientRect().top<=y+10)cur=c[0]});if(cur!==cat){cat=cur;mark()}},80)},{passive:true});
 function catView(c,v){
-  var key='plan.c.'+c[0],list=fixed(c[0]).concat(get(key,[])),sub=c[3],h='<div class="ctitle">'+c[1]+'</div><p class="chint">'+c[2]+'</p>';
+  var key='plan.c.'+c[0],list=fixed(c[0]).concat(L(key)),sub=c[3],h='<div class="ctitle">'+c[1]+'</div><p class="chint">'+c[2]+'</p>';
   var groups=sub?sub.slice():[''];
   if(!sub)list.sort(function(a,b){return (a.fix&&b.fix)?a.k.localeCompare(b.k):a.fix?-1:b.fix?1:(a.when||'').localeCompare(b.when||'')});
   if(!list.length)h+='<div class="card empty" style="padding:14px">아직 일정이 없어요.</div>';
@@ -220,10 +229,69 @@ function catView(c,v){
     '<input type="text" class="ct" required placeholder="'+(c[0]==='yt'?'영상 제목이나 링크':'내용')+'">'+
     '<button type="submit" style="background:var(--ink)">+ '+c[1]+' 일정 추가</button></form></details>';
   v.innerHTML=h;
-  v.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){put(key,get(key,[]).filter(function(x){return String(x.id)!==b.dataset.del}));render()}});
+  v.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){delItem(key,b.dataset.del)}});
   var q=function(k){return v.querySelector(k)};
   q('.cadd').onsubmit=function(e){e.preventDefault();var t=q('.ct').value.trim();if(!t)return;
-    var a=get(key,[]);a.push({id:Date.now(),sub:sub?q('.cs').value:'',who:q('.cw').value,when:q('.cn').value.trim(),text:t});put(key,a);render()};
+    addItem(key,{id:String(Date.now()),sub:sub?q('.cs').value:'',who:q('.cw').value,when:q('.cn').value.trim(),text:t})};
+}
+// ── 가족 공유 저장 ──
+// 구글 시트 Apps Script 웹앱 주소(…/exec). 비어 있으면 추가한 일정은 이 휴대폰에만 저장된다.
+// 만드는 법은 apps-script.gs 맨 위 설명 참고. 가족 암호는 각 휴대폰에서 처음 한 번 입력한다.
+var SHEET_URL='';
+var SH={url:SHEET_URL||get('plan.sheet',''),code:get('plan.code',''),data:null,err:'',at:0,busy:0};
+function shared(){return !!(SH.url&&SH.data)}
+function L(key){return shared()?(SH.data[key]||[]).slice():get(key,[])}
+function setData(items){var d={};items.forEach(function(x){(d[x.key]=d[x.key]||[]).push(x.item)});SH.data=d;SH.at=Date.now();SH.err=''}
+function typing(){var a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='SELECT')}
+function soft(){if(typing())syncUI();else render()}
+function label(k,it){
+  var m=/^plan\.add\.(\w+)$/.exec(k);
+  if(m)return {cat:'일일',who:P[m[1]]?P[m[1]].short:m[1],when:fmt(it.s)+'~'+fmt(it.e),text:it.w};
+  var c=CATS.filter(function(c){return 'plan.c.'+c[0]===k})[0];
+  return {cat:(c?c[1]:k)+(it.sub?' · '+it.sub:''),who:(WHO[it.who]||WHO.all)[0],when:it.when||'',text:it.text};
+}
+function answer(r){return r.json().then(function(j){if(j.ok){setData(j.items);return 1}SH.err=j.error==='code'?'code':'fail';if(SH.err==='code')SH.data=null;return 0})}
+function pull(){
+  if(!SH.url||!SH.code||SH.busy){syncUI();return}
+  fetch(SH.url+(SH.url.indexOf('?')<0?'?':'&')+'code='+encodeURIComponent(SH.code),{cache:'no-store'}).then(answer)
+    .then(function(ok){if(ok)move();soft()}).catch(function(){SH.err='net';syncUI()});
+}
+function send(body){
+  body.code=SH.code;SH.busy++;
+  return fetch(SH.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(answer)
+    .catch(function(){SH.err='net'}).then(function(){SH.busy--;if(SH.err)pull();else soft()});
+}
+function addItem(key,item){
+  if(!shared()){var a=get(key,[]);a.push(item);put(key,a);render();return}
+  (SH.data[key]=SH.data[key]||[]).push(item);render();
+  send({op:'add',adds:[{key:key,item:item,label:label(key,item)}]});
+}
+function delItem(key,id){
+  if(!shared()){put(key,get(key,[]).filter(function(x){return String(x.id)!==String(id)}));render();return}
+  SH.data[key]=(SH.data[key]||[]).filter(function(x){return String(x.id)!==String(id)});render();
+  send({op:'del',id:String(id)});
+}
+// 공유 저장에 처음 연결되면, 이 휴대폰에만 있던 일정을 한 번 올린다.
+function move(){
+  if(get('plan.moved',0))return;put('plan.moved',1);
+  var adds=[];
+  ORDER.map(function(p){return 'plan.add.'+p}).concat(CATS.slice(1).map(function(c){return 'plan.c.'+c[0]})).forEach(function(k){
+    get(k,[]).forEach(function(it){it.id=String(it.id);if(!(SH.data[k]||[]).some(function(x){return x.id===it.id})){(SH.data[k]=SH.data[k]||[]).push(it);adds.push({key:k,item:it,label:label(k,it)})}});
+  });
+  if(adds.length)send({op:'add',adds:adds});
+}
+function syncUI(){
+  var el=document.getElementById('sync'),f=document.getElementById('foot');
+  if(!SH.url){el.innerHTML='';return}
+  if(!SH.code||SH.err==='code'){
+    el.innerHTML='<form id="codef"><p><b>가족 암호</b>를 넣으면 가족 모두와 일정을 함께 써요.</p><input type="password" id="codei" placeholder="가족 암호" style="flex:1 1 140px" autocomplete="off"><button type="submit" style="flex:0 0 auto;padding:10px 16px;background:var(--ink)">연결</button>'+(SH.err==='code'?'<small>암호가 맞지 않아요. 다시 넣어 주세요.</small>':'')+'</form>';
+    document.getElementById('codef').onsubmit=function(e){e.preventDefault();var v=document.getElementById('codei').value.trim();if(!v)return;SH.code=v;put('plan.code',v);SH.err='';document.activeElement.blur();pull()};
+    f.textContent='가족 암호를 넣기 전까지는 이 휴대폰에만 저장돼요.';return;
+  }
+  var t=SH.at?new Date(SH.at):null,bad=SH.err||!SH.data;
+  el.innerHTML='<div class="on'+(bad?' bad':'')+'"><i></i><span>'+(SH.data?'가족 공유 중'+(t?' · '+fmt(t.getHours()*60+t.getMinutes())+' 맞춤':''):'불러오는 중…')+(SH.err==='net'||SH.err==='fail'?' · 연결이 잠시 안 돼요':'')+'</span><button type="button" id="syncb">새로고침</button></div>';
+  document.getElementById('syncb').onclick=pull;
+  f.textContent=SH.data?'추가한 일정은 가족 모두에게 보여요. 체크는 이 휴대폰에만 저장돼요.':'체크와 직접 추가한 일정은 이 휴대폰에만 저장돼요.';
 }
 // family.js의 고정 일정(FIX)을 목록 모양으로 바꾼다. 월간은 지난 날짜를 숨긴다.
 // 아빠(라파) 일정은 라파일정표(rapa-schedule/events.json)가 원본이다. 여기서는 읽어서 월간에 함께 보여 준다.
@@ -244,13 +312,13 @@ var secs=document.getElementById('secs');
 CATS.slice(1).forEach(function(c){var s=document.createElement('section');s.id='s-'+c[0];secs.appendChild(s)});
 function render(){
   var y=window.scrollY;
-  cats();tabs();if(P[tab])person(tab);else{tab='all';all()}
+  syncUI();cats();tabs();if(P[tab])person(tab);else{tab='all';all()}
   CATS.slice(1).forEach(function(c){catView(c,document.getElementById('s-'+c[0]))});
   window.scrollTo(0,y);
 }
 cat='day';
 if(PHOTOS.length){var ph=document.getElementById('photos');ph.innerHTML=PHOTOS.map(function(s){return '<img src="'+s+'" alt="라파네 가족사진" loading="lazy">'}).join('');ph.hidden=false}
-render();loadDad();document.addEventListener('visibilitychange',function(){if(!document.hidden)loadDad()});setInterval(function(){var a=document.activeElement;if(!(a&&a.tagName==='INPUT'))render()},60000);
+render();loadDad();pull();document.addEventListener('visibilitychange',function(){if(!document.hidden){loadDad();if(SH.url)pull()}});setInterval(function(){if(!typing())render();if(SH.url&&!document.hidden)pull()},60000);
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){})}
 </script>
 </body>
