@@ -195,23 +195,23 @@ var cat='day';
 var WHO={all:['가족','#2a1f25','#ece4e1'],mom:['유미','var(--mom)','var(--mom-soft)'],jina:['진아','var(--jina)','var(--jina-soft)'],jun:['준형','var(--jun)','var(--jun-soft)']};
 function cats(){
   var el=document.getElementById('cats');
-  el.innerHTML=CATS.map(function(c){var n=c[0]==='day'?'':get('plan.c.'+c[0],[]).length;return '<button type="button" data-c="'+c[0]+'"'+(c[0]===cat?' class="on"':'')+'>'+c[1]+(n?'<small>'+n+'</small>':'')+'</button>'}).join('');
+  el.innerHTML=CATS.map(function(c){var n=c[0]==='day'?'':fixed(c[0]).length+get('plan.c.'+c[0],[]).length;return '<button type="button" data-c="'+c[0]+'"'+(c[0]===cat?' class="on"':'')+'>'+c[1]+(n?'<small>'+n+'</small>':'')+'</button>'}).join('');
   el.querySelectorAll('button').forEach(function(b){b.onclick=function(){cat=b.dataset.c;mark();var t=document.getElementById('s-'+cat);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}});
 }
 // 화면에 보이는 분류의 칩을 표시
 function mark(){document.querySelectorAll('#cats button').forEach(function(b){var on=b.dataset.c===cat;b.classList.toggle('on',on);if(on&&b.scrollIntoView)b.parentNode.scrollLeft=b.offsetLeft-16})}
 var lock=0;window.addEventListener('scroll',function(){clearTimeout(lock);lock=setTimeout(function(){var y=66,cur=CATS[0][0];CATS.forEach(function(c){var el=document.getElementById('s-'+c[0]);if(el&&el.getBoundingClientRect().top<=y+10)cur=c[0]});if(cur!==cat){cat=cur;mark()}},80)},{passive:true});
 function catView(c,v){
-  var key='plan.c.'+c[0],list=get(key,[]),sub=c[3],h='<div class="ctitle">'+c[1]+'</div><p class="chint">'+c[2]+'</p>';
+  var key='plan.c.'+c[0],list=fixed(c[0]).concat(get(key,[])),sub=c[3],h='<div class="ctitle">'+c[1]+'</div><p class="chint">'+c[2]+'</p>';
   var groups=sub?sub.slice():[''];
-  if(!sub)list.sort(function(a,b){return (a.when||'').localeCompare(b.when||'')});
+  if(!sub)list.sort(function(a,b){return (a.fix&&b.fix)?a.k.localeCompare(b.k):a.fix?-1:b.fix?1:(a.when||'').localeCompare(b.when||'')});
   if(!list.length)h+='<div class="card empty" style="padding:14px">아직 일정이 없어요.</div>';
   groups.forEach(function(g){
     var gi=list.filter(function(x){return !sub||x.sub===g});if(!gi.length)return;
     if(g)h+='<h2>'+g+'</h2>';else h+='<div style="height:4px"></div>';
     h+='<ul class="card">';
     gi.forEach(function(x){var w=WHO[x.who]||WHO.all,t=esc(x.text);if(/^https?:\/\//.test(x.text))t='<a href="'+esc(x.text)+'" target="_blank" rel="noopener">'+t+'</a>';
-      h+='<li style="cursor:default"><span class="who" style="color:'+w[1]+';background:'+w[2]+'">'+w[0]+'</span>'+(x.when?'<span class="t" style="flex:0 0 auto">'+esc(x.when)+'</span>':'')+'<span class="w">'+t+'</span><button type="button" class="x" data-del="'+x.id+'" aria-label="삭제">×</button></li>'});
+      h+='<li style="cursor:default"><span class="who" style="color:'+w[1]+';background:'+w[2]+'">'+w[0]+'</span>'+(x.when?'<span class="t" style="flex:0 0 auto">'+esc(x.when)+'</span>':'')+'<span class="w">'+t+'</span>'+(x.fix?'':'<button type="button" class="x" data-del="'+x.id+'" aria-label="삭제">×</button>')+'</li>'});
     h+='</ul>';
   });
   h+='<details class="addd"><summary>+ '+c[1]+' 일정 추가</summary><form class="cadd">'+(sub?'<select class="cs">'+sub.map(function(o){return '<option>'+o+'</option>'}).join('')+'</select>':'')+
@@ -224,6 +224,15 @@ function catView(c,v){
   var q=function(k){return v.querySelector(k)};
   q('.cadd').onsubmit=function(e){e.preventDefault();var t=q('.ct').value.trim();if(!t)return;
     var a=get(key,[]);a.push({id:Date.now(),sub:sub?q('.cs').value:'',who:q('.cw').value,when:q('.cn').value.trim(),text:t});put(key,a);render()};
+}
+// family.js의 고정 일정(FIX)을 목록 모양으로 바꾼다. 월간은 지난 날짜를 숨긴다.
+function fixed(c){
+  if(typeof FIX==='undefined'||!FIX[c])return [];
+  var n=new Date(),T=n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2);
+  return FIX[c].filter(function(x){return !x.date||x.date>=T}).map(function(x,i){
+    var when=x.when||'';
+    if(x.date){var a=x.date.split('-'),d=new Date(+a[0],a[1]-1,+a[2]);when=(+a[1])+'/'+(+a[2])+' ('+'일월화수목금토'[d.getDay()]+')'+(x.time?' '+x.time:'')}
+    return {id:'f'+i,fix:1,k:(x.date||'')+(x.time||''),sub:x.sub||'',who:x.who||'all',when:when,text:x.text}});
 }
 // 모든 분류를 세로로 이어서 펼친다. 칩은 해당 분류로 이동.
 var secs=document.getElementById('secs');

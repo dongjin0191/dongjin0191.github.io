@@ -35,3 +35,19 @@ var P={
    [1320,1350,'22:00~22:30','하루 정리 + 일기']]]]}
 };
 var ORDER=['mom','jina','jun'];
+// 엄마가 보내 준 고정 일정. 모든 기기에서 똑같이 보인다 (이 폰에서 추가한 일정과 달리 지울 수 없음).
+// month: date(YYYY-MM-DD), time(선택), who(all·mom·jina·jun), text. 지난 날짜는 자동으로 숨김.
+// week: sub(요일), who, when(선택), text.
+var FIX={
+ month:[
+  {date:'2026-12-20',time:'17:00',who:'all',text:'연주 리허설 · 베들레헴교회 작은 도서관'},
+  {date:'2026-12-22',time:'17:30',who:'all',text:'장안구민회관 연주 (5:30 리허설, 7:00 연주)'},
+  {date:'2026-12-26',time:'13:00',who:'all',text:'수하 결혼식 (농아인 이모 아들, 사촌동생) · 부천역'},
+  {date:'2026-12-31',who:'all',text:'삼겹줄 기도회'},
+  {date:'2026-12-31',who:'all',text:'남수원초 방학식'},
+  {date:'2027-01-06',who:'jina',text:'진아 방학식'},
+  {date:'2027-01-07',who:'jun',text:'준형 방학식'}],
+ week:[
+  {sub:'화요일',who:'mom',when:'~저녁 8:40',text:'성인레슨'},
+  {sub:'목요일',who:'jina',text:'진아 레슨 (선생님이 연주가 많으셔서 연락 주실 때 감)'}]
+};

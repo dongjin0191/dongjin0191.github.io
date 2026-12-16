@@ -166,6 +166,11 @@ document.getElementById('list').innerHTML=h;
       var it=items(p),now=it.filter(function(x){return m>=x.s&&m<x.e})[0],nx=it.filter(function(x){return x.s>m})[0],c=C[p]||'var(--acc)';
       var txt=now?'<b>지금</b> '+esc(now.w)+(nx?' <span class="dd">· 다음 '+fmt(nx.s)+' '+esc(nx.w)+'</span>':''):nx?'<span class="dd">다음</span> '+fmt(nx.s)+' '+esc(nx.w):'<span class="dd">'+(it.length?'오늘 일정 끝':'일정 없음')+'</span>';
       h+='<a class="fr" href="../plan/"><i style="background:'+c+'"></i><span class="fn" style="color:'+c+'">'+esc(P[p].short||P[p].name)+'</span><span class="ut">'+txt+'</span></a>'});
+    // 엄마가 보낸 날짜 일정(FIX.month) 가운데 다가오는 3개
+    if(typeof FIX!=='undefined'&&FIX.month){var T=t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2),T0=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+      FIX.month.filter(function(x){return x.date>=T}).sort(function(a,b){return (a.date+(a.time||'')).localeCompare(b.date+(b.time||''))}).slice(0,3).forEach(function(x){
+        var a=x.date.split('-'),d=new Date(+a[0],a[1]-1,+a[2]),dd=Math.round((d-T0)/864e5),c=C[x.who]||'#8a6d5a';
+        h+='<a class="fr" href="../plan/#s-month"><i style="background:'+c+'"></i><span class="fn" style="width:76px">'+(+a[1])+'/'+(+a[2])+' ('+'일월화수목금토'[d.getDay()]+')</span><span class="ut">'+esc(x.text)+(x.time?' · '+x.time:'')+'</span><span class="dd">'+(dd<=0?'오늘':'D-'+dd)+'</span></a>'})}
     document.getElementById('fam').innerHTML=h}
   var sc=document.createElement('script');sc.src='../plan/family.js';sc.onload=paint;document.head.appendChild(sc);
   setInterval(paint,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)paint()});
