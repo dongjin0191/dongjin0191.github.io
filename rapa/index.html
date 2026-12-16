@@ -66,7 +66,7 @@ a.app div{min-width:0}
 #up .ud{flex:none;width:76px;font-weight:700}
 #up .ut{flex:1;min-width:0}
 #up .dd{flex:none;font-size:12px;color:var(--ink2)}
-#up:empty,#fam:empty,#vd:empty{display:none}
+#up:empty,#fam:empty{display:none}
 #fam{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0 0;padding:10px 14px}
 #fam .uh{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:4px}
 #fam .uh a{font-weight:500;color:var(--ink2);text-decoration:none}
@@ -76,14 +76,6 @@ a.app div{min-width:0}
 #fam .fn{flex:none;width:40px;font-weight:700}
 #fam .ut{flex:1;min-width:0}
 #fam .dd{font-size:12px;color:var(--ink2)}
-#vd{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0 0;padding:10px 14px}
-#vd .uh{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:4px}
-#vd .uh a{font-weight:500;color:var(--ink2)}
-#vd .vr{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:14px}
-#vd .uh+.vr{border-top:0}
-#vd .vr img{flex:none;width:72px;height:40px;object-fit:cover;border-radius:6px}
-#vd .vt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#vd .vg{flex:none;font-size:11px;padding:2px 6px;border-radius:8px;background:var(--line);color:var(--ink2);text-decoration:none}
 .hdicon{width:64px;height:64px;border-radius:15px;display:block;margin:0 auto 10px;box-shadow:0 4px 14px #0006}
 </style>
 </head>
@@ -147,8 +139,8 @@ GROUPS.forEach(function(g){
   h+='</div>';
 });
 document.getElementById('list').innerHTML=h;
-// 상자 자리: 라파일정(아빠) 칸 아래 다가오는 일정 → 라파티비, 라파네 가족일정 칸 아래 오늘 가족 일정. 내용이 생기면 보인다.
-(function(){var gs=document.querySelectorAll('#list .grid');if(!gs.length)return;['vd','up'].forEach(function(id){var b=document.createElement('div');b.id=id;gs[0].parentNode.insertBefore(b,gs[0].nextSibling)});
+// 상자 자리: 라파일정(아빠) 칸 아래 다가오는 일정, 라파네 가족일정 칸 아래 오늘 가족 일정. 내용이 생기면 보인다.
+(function(){var gs=document.querySelectorAll('#list .grid');if(!gs.length)return;['up'].forEach(function(id){var b=document.createElement('div');b.id=id;gs[0].parentNode.insertBefore(b,gs[0].nextSibling)});
   var pg=document.querySelector('#list a.app[href="../plan/"]');pg=pg&&pg.closest('.grid');if(pg){var f=document.createElement('div');f.id='fam';pg.parentNode.insertBefore(f,pg.nextSibling)}})();
 // 라파네 가족 통합 일정(plan/family.js)의 일일 계획에서 식구마다 지금 하는 일과 다음 일을 보여 준다.
 // 이 폰의 plan 페이지에서 직접 추가한 일정도 함께 읽는다.
@@ -192,18 +184,6 @@ document.getElementById('list').innerHTML=h;
     if(!ev.length)h+='<div class="dd">예정된 일정이 없습니다.</div>';
     ev.forEach(function(x){var e=x.e,d=Math.round((x.s-T)/864e5);
       h+='<a href="../rapa-schedule/"><i style="background:'+(CC[e.cat]||CC.p)+'"></i><span class="ud">'+(x.s.getMonth()+1)+'/'+x.s.getDate()+' ('+DOW[x.s.getDay()]+')</span><span class="ut">'+esc(e.title)+(e.time?' · '+ft(e.time):'')+'</span><span class="dd">'+(d<=0?'오늘':'D-'+d)+'</span></a>'});
-    box.innerHTML=h}).catch(function(){})}
-  load();document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
-})();
-// 라파티비(@rafa0191) 새 영상을 라파올 분류와 함께 보여 준다 (rapa/videos.json, 매시간 자동 갱신).
-(function(){
-  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function load(){fetch('videos.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-    var vs=(j.videos||[]).slice(0,6);if(!vs.length)return;
-    var box=document.getElementById('vd');if(!box){box=document.createElement('div');box.id='vd';var up=document.getElementById('up'),g=document.querySelector('#list .grid');var ref=up||g;if(!ref)return;ref.parentNode.insertBefore(box,ref.nextSibling)}
-    var h='<div class="uh"><span>라파티비 최근 영상</span><a href="https://www.youtube.com/@rafa0191" target="_blank" rel="noopener">채널 ›</a></div>';
-    vs.forEach(function(v){var a=v.d.split('-');
-      h+='<div class="vr"><a href="https://www.youtube.com/watch?v='+v.id+'" target="_blank" rel="noopener"><img loading="lazy" src="https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg" alt=""></a><a class="vt" href="https://www.youtube.com/watch?v='+v.id+'" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">'+(+a[1])+'/'+(+a[2])+' '+esc(v.t)+'</a><a class="vg" href="../'+v.k+'/">'+esc(v.g)+'</a></div>'});
     box.innerHTML=h}).catch(function(){})}
   load();document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
 })();
