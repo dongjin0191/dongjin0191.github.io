@@ -116,6 +116,29 @@ form button{flex:1 1 100%;border:0;border-radius:11px;padding:12px;color:#fff;fo
 .calleg{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:11.5px;color:var(--muted);padding:8px 4px 0}
 .calleg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 @media (min-width:600px){.calg .cd{min-height:92px}.calg .ev{font-size:11.5px}}
+/* 주소·복사·공유·앱 설치 */
+.hub{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 14px}
+.hub p{margin:0 2px 10px;font-size:12.5px;color:var(--muted)}
+.hub p b{display:block;color:var(--ink);font-size:15px;word-break:break-all;margin-top:2px}
+.hub .acts{display:flex;gap:6px}
+.hub .acts button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 4px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.hub .acts button.kt{background:#fee500;border-color:#e6cf00;color:#191919}
+.hub .acts button.ins{background:var(--ink);border-color:var(--ink);color:#fff}
+.hub .acts button:active{transform:scale(.96)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;z-index:70}
+#how{position:fixed;inset:0;background:#000a;display:none;z-index:60;align-items:flex-end;justify-content:center}
+#how.open{display:flex}
+#how .sheet{background:#fff;color:#2a1f25;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));text-align:left}
+#how h2{margin:0 0 4px;font-size:19px;text-align:center}
+#how .sub{margin:0 0 14px;font-size:13px;color:var(--muted);text-align:center}
+#how ol{margin:0;padding-left:24px;font-size:17px;line-height:1.9}
+#how .k{display:inline-block;border:1px solid #d8ccc8;border-radius:6px;padding:0 6px;font-weight:700;background:#f7f4f2}
+#how .tab{display:flex;gap:6px;margin-bottom:12px}
+#how .tab button{flex:1;border:1px solid #d8ccc8;background:#fff;border-radius:9px;padding:12px;font:inherit;font-size:16px;font-weight:700;color:#2a1f25;cursor:pointer}
+#how .tab button.on{background:#2a1f25;color:#fff;border-color:#2a1f25}
+#how .warn{margin:14px 0 0;font-size:12.5px;color:#7a5a20;background:#fbf4e6;border-radius:9px;padding:10px 12px;line-height:1.6;display:none}
+#how .warn.show{display:block}
+#how .close{margin-top:16px;width:100%;border:0;border-radius:11px;padding:13px;background:#2a1f25;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 footer{margin-top:22px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6}
 </style>
 </head>
@@ -126,6 +149,40 @@ footer{margin-top:22px;text-align:center;font-size:12.5px;color:var(--muted);lin
   <div class="date" id="date"></div>
   <div class="gahun"><small>우리 집 가훈</small><b>Let it be in Jesus Christ</b><span>예수님 안에서 행동하자</span></div>
 </header>
+<div class="hub" id="hub">
+  <p>라파네 가족 통합 일정 주소<b>https://dongjin0191.github.io/plan/</b></p>
+  <div class="acts">
+    <button type="button" id="h-copy">① 주소 복사</button>
+    <button type="button" class="kt" id="h-share">② 공유</button>
+    <button type="button" class="ins" id="h-inst">③ 앱 설치</button>
+  </div>
+</div>
+<div id="how" role="dialog" aria-label="앱 설치"><div class="sheet">
+  <h2>홈 화면에 앱 설치</h2><p class="sub">사용하시는 휴대폰을 고르세요.</p>
+  <div class="tab"><button type="button" data-os="and">안드로이드</button><button type="button" data-os="ios">아이폰</button></div>
+  <ol id="st-ios" hidden><li><b>Safari</b>에서 화면 아래 <b>공유 버튼</b> <span class="k">□↑</span> 누르기</li><li><b>홈 화면에 추가</b> → <b>추가</b> 누르기</li></ol>
+  <ol id="st-and"><li><b>Chrome</b>에서 오른쪽 위 <b>메뉴</b> <span class="k">⋮</span> 누르기</li><li><b>홈 화면에 추가</b> 또는 <b>앱 설치</b> → <b>설치</b> 누르기</li></ol>
+  <p class="warn" id="n-inapp">카카오톡·밴드 안에서는 이 메뉴가 없습니다. 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>를 먼저 눌러 주세요.</p>
+  <button type="button" class="close" id="howclose">확인</button>
+</div></div>
+<script>
+// ① 주소 복사 ② 공유(카톡 등) ③ 앱 설치. 라파올(rapa)과 같은 방식.
+(function(){
+  var URL0='https://dongjin0191.github.io/plan/',TITLE='라파네 가족 통합 일정';
+  function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2200)}
+  function copy(){function old(){var x=document.createElement('textarea');x.value=URL0;x.setAttribute('readonly','');x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}x.remove();toast(ok?'주소를 복사했어요. 카톡에 붙여넣기 하세요':URL0)}
+    if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(URL0).then(function(){toast('주소를 복사했어요. 카톡에 붙여넣기 하세요')},old);else old()}
+  document.getElementById('h-copy').onclick=copy;
+  document.getElementById('h-share').onclick=function(){if(navigator.share)navigator.share({title:TITLE,url:URL0}).catch(function(){});else copy()};
+  var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),inapp=/KAKAOTALK|NAVER|Line\/|FBAN|FBAV|Instagram|BAND/i.test(ua),dp=null,h=document.getElementById('how');
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
+  function os(o){h.querySelectorAll('.tab button').forEach(function(x){x.classList.toggle('on',x.dataset.os===o)});document.getElementById('st-ios').hidden=o!=='ios';document.getElementById('st-and').hidden=o!=='and'}
+  h.querySelectorAll('.tab button').forEach(function(x){x.onclick=function(){os(x.dataset.os)}});
+  document.getElementById('h-inst').onclick=function(){if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null});return}os(ios?'ios':'and');document.getElementById('n-inapp').classList.toggle('show',inapp);h.classList.add('open')};
+  document.getElementById('howclose').onclick=function(){h.classList.remove('open')};h.addEventListener('click',function(e){if(e.target===h)h.classList.remove('open')});
+  if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)document.getElementById('h-inst').textContent='③ 설치됨';
+})();
+</script>
 <div id="sync"></div>
 <div class="photos" id="photos" hidden></div>
 <div class="cats" id="cats"></div>
