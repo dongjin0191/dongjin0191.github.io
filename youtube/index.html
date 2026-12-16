@@ -321,10 +321,16 @@ document.getElementById('howclose').onclick=function(){h.classList.remove('open'
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){})}</script>
 <script>(function(){
 function toast(t){var d=document.createElement('div');d.className='toast on';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},1800)}
+var KAKAO_KEY='';
+function kshare(t,n){var ua=navigator.userAgent,mob=/Android|iPhone|iPad|iPod/i.test(ua);
+if(KAKAO_KEY&&window.Kakao){try{if(!Kakao.isInitialized())Kakao.init(KAKAO_KEY);Kakao.Share.sendScrap({requestUrl:t});return}catch(e){}}
+var go=function(){if(mob){location.href='kakaotalk://launch'}};
+(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast(mob?'주소를 복사했습니다. 카카오톡이 열리면 대화방에 붙여넣어 보내세요.':'주소를 복사했습니다. 카카오톡 대화방에 붙여넣어 보내세요.');setTimeout(go,700)},function(){prompt('주소를 복사해 카카오톡에 붙여넣으세요',t);go()})}
+if(KAKAO_KEY){var ks=document.createElement('script');ks.src='https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';ks.async=true;document.head.appendChild(ks)}
 function cp(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('주소를 복사했습니다')},function(){prompt('주소를 복사하세요',t)})}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-copy],[data-kakao],[data-ytapp]');if(!b)return;
 if(b.dataset.copy){cp(b.dataset.copy);return}
-if(b.dataset.kakao){var t=b.dataset.kakao,n=b.dataset.title;if(navigator.share){navigator.share({title:n,text:n,url:t}).catch(function(){})}else{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('주소를 복사했습니다. 카카오톡 대화창에 붙여넣어 보내세요.')},function(){prompt('주소를 복사해 카카오톡에 붙여넣으세요',t)})}return}
+if(b.dataset.kakao){kshare(b.dataset.kakao,b.dataset.title);return}
 if(b.dataset.ytapp){var h=b.dataset.ytapp,ua=navigator.userAgent,w='https://www.youtube.com/@'+h;if(/Android/i.test(ua)){location.href='intent://www.youtube.com/@'+h+'#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=com.google.android.youtube')+';end'}else if(/iPhone|iPad|iPod/.test(ua)){var t0=Date.now();location.href='youtube://www.youtube.com/@'+h;setTimeout(function(){if(Date.now()-t0<2500&&!document.hidden)location.href='https://apps.apple.com/app/id544007664'},1500)}else{window.open(w,'_blank','noopener')}}});
 var ja=document.getElementById('jgall');if(ja)ja.onclick=function(){var ds=document.querySelectorAll('#jeonggwan details');var open=ja.dataset.o!=='1';ds.forEach(function(d){d.open=open});ja.dataset.o=open?'1':'0';ja.textContent=open?'전체 접기':'전체 펼치기'};
 var mq=document.getElementById('mq');if(mq)mq.addEventListener('input',function(){var q=mq.value.replace(/\s+/g,'');document.querySelectorAll('#mt tbody tr').forEach(function(r){r.style.display=!q||r.textContent.replace(/\s+/g,'').indexOf(q)>-1?'':'none'})});
