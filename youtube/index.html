@@ -312,12 +312,26 @@ render();
 <ol id="st-and"><li><b>Chrome</b>에서 오른쪽 위 <b>메뉴</b> <span class="k">⋮</span> 누르기</li><li><b>홈 화면에 추가</b> 또는 <b>앱 설치</b> → <b>설치</b> 누르기</li></ol>
 <p class="note" id="n-inapp">카카오톡·밴드 안에서는 이 메뉴가 없습니다. 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>를 먼저 눌러 주세요.</p>
 <button type="button" class="close" id="howclose">확인</button></div></div>
-<script>(function(){var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),inapp=/KAKAOTALK|NAVER|Line\/|FBAN|FBAV|Instagram|BAND/i.test(ua),dp=null,b=document.getElementById('install'),h=document.getElementById('how');
-dp=window.__bip;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;window.__bip=e});
-function os(o){h.querySelectorAll('.tab button').forEach(function(x){x.classList.toggle('on',x.dataset.os===o)});document.getElementById('st-ios').hidden=o!=='ios';document.getElementById('st-and').hidden=o!=='and'}
-h.querySelectorAll('.tab button').forEach(function(x){x.onclick=function(){os(x.dataset.os)}});
-b.onclick=function(){dp=dp||window.__bip;if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null;window.__bip=null});return}os(ios?'ios':'and');document.getElementById('n-inapp').classList.toggle('show',inapp);h.classList.add('open')};
-document.getElementById('howclose').onclick=function(){h.classList.remove('open')};h.addEventListener('click',function(e){if(e.target===h)h.classList.remove('open')});})();</script>
+<div class="ios" id="ios" role="dialog" aria-modal="true" aria-labelledby="iosh"><div><h3 id="iosh">홈 화면에 추가하기</h3><ol id="iosol"></ol><button type="button" id="iosx">확인</button></div></div><div class="ib" id="ib" role="dialog" aria-label="홈 화면에 앱 설치"><img src="icon-192.png" alt=""><p><b>동기연 앱 설치</b>홈 화면에 아이콘을 만들어 앱처럼 바로 엽니다</p><button type="button" class="go" id="ibgo">설치</button><button type="button" class="x" id="ibx" aria-label="닫기">×</button></div>
+<script>(function(){var U='https://dongjin0191.github.io/youtube/';var $=function(i){return document.getElementById(i)};
+function toast(m){var d=document.createElement('div');d.className='toast on';d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
+var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/i.test(ua),kk=/KAKAOTALK/i.test(ua),inapp=kk||/NAVER\(|Instagram|FBAN|FBAV|Line\/|DaumApps|BAND|everytimeApp|; wv\)/i.test(ua),safari=ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|NAVER|KAKAO/i.test(ua),sa=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone,dp=window.__bip||null,ib=$('install'),bn=$('ib');
+function done(){ib.textContent=sa?'앱으로 실행 중':'설치 완료';ib.disabled=true;bn.classList.remove('on')}
+if(sa)done();
+function seen(){try{return localStorage.getItem('dgy-ib')==='x'}catch(e){return false}}
+function banner(){if(!sa&&!seen())bn.classList.add('on')}
+if(dp)banner();
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;window.__bip=e;banner()});addEventListener('appinstalled',function(){toast('홈 화면에 동기연 아이콘이 추가되었습니다.');dp=null;done()});
+function guide(steps){$('iosol').innerHTML=steps.map(function(s){return'<li>'+s+'</li>'}).join('');$('ios').classList.add('on')}
+function install(){dp=dp||window.__bip;if(dp){dp.prompt();dp.userChoice.then(function(r){dp=null;window.__bip=null;if(r&&r.outcome==='accepted')done()});return}
+if(kk){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(U);toast('기본 브라우저에서 열린 뒤 다시 [앱 설치]를 누르세요.');return}
+if(inapp&&and){location.href='intent://'+U.replace(/^https:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return}
+if(ios&&!safari)guide(['이 화면은 <b>Safari</b>에서만 설치할 수 있습니다. 위의 <b>주소 복사</b>를 누르세요','<b>Safari</b>를 열고 주소창에 붙여넣어 엽니다','아래쪽 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b> → <b>추가</b>']);
+else if(ios)guide(['화면 아래쪽(또는 위쪽) <b>공유 버튼(□↑)</b>을 누릅니다','목록을 올려 <b>홈 화면에 추가</b>를 누릅니다','오른쪽 위 <b>추가</b>를 누르면 동기연 아이콘이 생깁니다']);
+else guide(['오른쪽 위 <b>⋮ 메뉴</b>(삼성 인터넷은 아래 <b>≡</b>)를 누릅니다','<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누릅니다','<b>설치</b>를 누르면 동기연 아이콘이 생깁니다'])}
+ib.onclick=install;$('ibgo').onclick=function(){bn.classList.remove('on');install()};$('ibx').onclick=function(){bn.classList.remove('on');try{localStorage.setItem('dgy-ib','x')}catch(e){}};
+if(!sa&&(ios||kk||(inapp&&and)))setTimeout(banner,1500);
+$('iosx').onclick=function(){$('ios').classList.remove('on')};$('ios').onclick=function(e){if(e.target===this)this.classList.remove('on')}})();</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){})}</script>
 <script>(function(){
 function toast(t){var d=document.createElement('div');d.className='toast on';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},1800)}
