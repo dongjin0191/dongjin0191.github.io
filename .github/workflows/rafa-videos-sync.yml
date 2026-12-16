@@ -1,0 +1,39 @@
+name: 라파티비·동기연 새 영상 자동 반영
+
+# @rafa0191 · @dtcu0191 새 영상을 분류해서
+#  - 동기연 영상은 youtube/index.html (한눈에 살펴보는 동기연) 행사 영상에 더하고
+#  - @rafa0191 최근 영상은 rapa/videos.json (라파올 '최근 영상' 칸) 에 쓴다.
+on:
+  schedule:
+    - cron: '17 * * * *'   # 매시간
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/rafa-videos-sync.yml'
+      - 'scripts/rafa_videos_sync.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rafa-videos-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/rafa_videos_sync.py
+      - name: 바뀐 것이 있으면 저장
+        run: |
+          git add youtube/index.html youtube/sw.js rapa/videos.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Sync new rafa0191/dtcu0191 YouTube videos into 동기연 dashboard and 라파올'
+          git pull --rebase origin main
+          git push
