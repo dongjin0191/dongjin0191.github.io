@@ -923,6 +923,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bar);box
 @media (max-width:640px){.cal-h h2{font-size:20px;white-space:nowrap}.cal-h .hnav{padding:0 10px}.cal-w{gap:4px}.cal-w button{flex:1;padding:0 4px}.cal-d .ce{font-size:12.5px;line-height:1.3;white-space:normal;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding:1px 2px}.cd b .bkm{width:9px}}
 @media (max-width:640px){.wc .ic{display:none}}
 .cal-n{background:#FFF4D6;color:#4A3500;border-radius:18px;padding:14px 18px;font-size:17px;line-height:1.5}.cal-q{margin:0 0 8px;font-weight:700;font-size:16px}.cal-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;font-size:16px}
+body:has(#caView:not([hidden])) .local-banner{display:none}.cal-n p{margin:0 0 8px}.cal-n p:last-child{margin:0}
 
 /* ── 사람 색: 아빠 파랑 · 엄마 빨강 · 준형 하늘 · 진아 분홍 · 가족 함께 검정 ── */
 :root{--gen:#1F3FA6;--gen-soft:#E4E9F8;--gen-t:#1B3690;--acc:#C3201B;--acc-soft:#FBE5E3;--acc-t:#A21813;--sec:#007DB8;--sec-soft:#DDF1FB;--sec-t:#00608E;--jin:#DB1F7E;--jin-soft:#FDE4F0;--jin-t:#AE1261}
@@ -1546,7 +1547,7 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
     if (ART) return callArt(fn, args);
     if (API) return callApi(fn, args);
     return new Promise((res, rej) => setTimeout(() => {
-      try { res(JSON.parse(JSON.stringify(Local[fn].apply(Local, args)))); } catch (e) { rej(e); }
+      try { res(JSON.parse(JSON.stringify(Local[fn].apply(Local, args)))); if (/^(create|save|add)/.test(fn)) setTimeout(() => toast('이 기기에만 저장했습니다. 다른 가족에게는 아직 보이지 않습니다.'), 700); } catch (e) { rej(e); }
     }, 150));
   }
 
@@ -3202,6 +3203,69 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
   }
   function hideToast() { clearTimeout(toastTimer); $('#toast').classList.remove('show'); }
 
+  /* ═════════ 연결 전에 이 기기에만 적어 둔 것: 지우지 않고, 연결되면 한 번 가족 시트로 올린다 ═════════ */
+  const mineDb = () => { const d = store.get(LKEY, null) || {}; ['events', 'items', 'extras', 'orders'].forEach(k => { d[k] = (d[k] || []).filter(x => !x.gone); }); return d; };
+  const mineCount = () => { const d = mineDb(); return d.events.length + d.items.length + d.extras.length + d.orders.length; };
+  function mineText() {
+    const d = mineDb(), out = [];
+    d.events.forEach(e => {
+      out.push('□ ' + [e.date ? fmtDate(e.date) : '', fmtTime(e.time), e.name, e.place, e.info].filter(Boolean).join(' ') + ' - ' + (e.who || '가족'));
+      d.items.filter(i => i.event === e.id).forEach(i => out.push('  · ' + i.task + (i.owner ? ' - ' + i.owner : '')));
+    });
+    d.extras.forEach(x => out.push('□ ' + [x.key === 'day' ? '일과 ' + hm(x.s) : x.sub, x.when, x.text].filter(Boolean).join(' ') + ' - ' + (x.who || '가족')));
+    d.orders.forEach(o => out.push('□ 부탁: ' + o.text + ' - ' + o.by + '가 ' + o.to.join('·') + '에게'));
+    return out.join('\n');
+  }
+  function shareMine() {
+    const text = '라파네일정표에 적어 둔 것\n' + mineText(), paste = () => copyText(text).then(() => toast('복사했습니다. 카카오톡 대화방에 붙여넣어 주세요.'), err => toast(errMsg(err)));
+    if (!navigator.share) return paste();
+    navigator.share({ text }).catch(err => { if (err && err.name !== 'AbortError') paste(); });
+  }
+  const offHtml = () => {
+    if (ONLINE) return '';
+    const n = mineCount();
+    return '<div class="cal-n"><p><b>아직 가족과 연결되지 않았습니다.</b> 여기에 적은 것은 <b>이 기기에만</b> 남고 다른 가족에게는 보이지 않습니다. 가족 구글 시트를 연결하면 네 사람 일정이 함께 보입니다.</p>' +
+      (n ? '<p>이 기기에 적어 둔 ' + n + '개는 그대로 있고, 연결되면 저절로 가족에게 올라갑니다.</p><button type="button" class="btn primary" data-mine data-k="mine">적어 둔 것 카톡으로 보내기</button>' : '') + '</div>';
+  };
+  let sending = false;
+  /** 같은 것이 이미 있으면 건너뛴다. 도중에 끊겨도 다음에 열 때 남은 것만 올라간다 */
+  async function sendMine() {
+    if (!API || sending || store.get('fam-local-sent', 0)) return;
+    const d = mineDb(); if (!mineCount()) return;
+    sending = true;
+    try {
+      const st = await call('getState'), has = (l, id) => l.some(x => x.id === id), to = {}; let n = 0, same = 0;
+      for (const e of d.events) {
+        const twin = st.events.find(x => x.id === e.id) || st.events.find(x => x.name === e.name && x.date === e.date), its = d.items.filter(i => i.event === e.id);
+        to[e.id] = twin ? twin.id : e.id;
+        if (!twin) { await call('createEvent', e, [], e.createdBy || '가족'); if (e.status === '보관') await call('updateEvent', e, e.createdBy || '가족'); n++; } else if (twin.id !== e.id) same++;
+        for (const i of its) {
+          if (has(st.items, i.id)) continue;
+          if (st.items.some(x => x.event === to[e.id] && x.task === i.task)) { same++; continue; }
+          await call('saveItem', Object.assign({}, i, { event: to[e.id] }), i.updatedBy || '가족');
+          if (i.done) await call('setDone', i.id, true, i.doneBy || '가족');
+          n++;
+        }
+      }
+      for (const x of d.extras) {
+        const was = st.extras.find(y => y.id === x.id);
+        if (was && was.text === x.text) continue;
+        if (st.extras.some(y => y.key === x.key && y.who === x.who && y.sub === x.sub && y.when === x.when && y.text === x.text && y.s === x.s)) { same++; continue; }
+        // 같은 날 한 줄이 이미 있으면 지우지 않고 뒤에 붙인다
+        await call('saveExtra', was ? Object.assign({}, x, { text: was.text.indexOf(x.text) >= 0 ? was.text : was.text + ' / ' + x.text }) : x, x.who || '가족'); n++;
+      }
+      for (const o of d.orders) {
+        if (has(st.orders, o.id)) continue;
+        await call('saveOrder', o, o.by);
+        for (const a of o.answers || []) if (a.doneAt) await call('answerOrder', o.id, 'done', a.note || '', a.post);
+        n++;
+      }
+      store.set('fam-local-sent', 1); refresh(true);
+      if (n) toast('이 기기에만 있던 ' + n + '개를 가족에게 올렸습니다.' + (same ? ' 이미 있는 ' + same + '개는 건너뛰었습니다.' : ''));
+    } catch (err) { toast('이 기기에 적어 둔 것을 모두 올리지 못했습니다. 다시 열면 이어서 올립니다.'); }
+    sending = false;
+  }
+
   /* ═════════ 달력 · 하루 일과 · 가족 기록 (기존 ‘라파네 가족 통합 일정’의 기능) ═════════ */
   const WHO = { '가족': 'w-all', '아빠': 'w-dad', '엄마': 'w-mom', '준형': 'w-jun', '진아': 'w-jin' };
   const whoCls = w => Object.prototype.hasOwnProperty.call(WHO, w) ? WHO[w] : 'w-all';
@@ -3242,7 +3306,7 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
     const first = new Date(C.y, C.m, 1), a = new Date(C.y, C.m, 1 - (first.getDay() + 6) % 7), last = new Date(C.y, C.m + 1, 0), z = new Date(C.y, C.m + 1, (7 - last.getDay()) % 7), lim = window.innerWidth <= 640 ? 2 : 3, lined = {};
     S.extras.filter(isLine).forEach(x => { if (!C.who || x.who === C.who) lined[x.when] = 1; });
     const ev = calEvents(ymd(a), ymd(z)), now = ymd(today0());
-    let h = (NOFAM() ? '<div class="cal-n"><b>이 주소에는 아직 아빠 일정만 나옵니다.</b> 엄마·준형·진아와 가족 일정은 가족 구글 시트를 연결하면 보입니다.</div>' : '') + '<div class="cal-g"><section class="cal"><div class="cal-h"><h2>' + C.y + '년 ' + (C.m + 1) + '월</h2><button type="button" class="hnav" data-cm="-1" data-k="cm-p" aria-label="이전 달">‹</button><button type="button" class="hnav" data-cm="0" data-k="cm-t">오늘</button><button type="button" class="hnav" data-cm="1" data-k="cm-n" aria-label="다음 달">›</button></div>' +
+    let h = offHtml() + '<div class="cal-g"><section class="cal"><div class="cal-h"><h2>' + C.y + '년 ' + (C.m + 1) + '월</h2><button type="button" class="hnav" data-cm="-1" data-k="cm-p" aria-label="이전 달">‹</button><button type="button" class="hnav" data-cm="0" data-k="cm-t">오늘</button><button type="button" class="hnav" data-cm="1" data-k="cm-n" aria-label="다음 달">›</button></div>' +
       '<p class="cal-q">누구 일정을 볼까요?</p><div class="cal-w" role="group" aria-label="누구 일정을 볼지 고르기">' + ['', '아빠', '엄마', '준형', '진아'].map(w => '<button type="button" data-cw="' + w + '" data-k="cw-' + w + '" class="' + (w ? whoCls(w) : 'w-all') + '" aria-pressed="' + (C.who === w) + '">' + (w || '모두') + '</button>').join('') + '</div>' + (C.who ? '<p class="cal-f" role="status"><span><b>' + C.who + '</b>' + (C.who === '준형' ? '과' : '와') + ' 가족 일정만 보는 중입니다.</span><button type="button" class="btn ghost" data-cw="" data-k="cw-all">모두 보기</button></p>' : '') + '<div class="cal-d">' + '월화수목금토일'.split('').map(x => '<span class="dw">' + x + '</span>').join('');
     for (const d = new Date(a); d <= z; d.setDate(d.getDate() + 1)) {
       const k = ymd(d), l = ev[k] || [], hol = l.some(e => e.hol);
@@ -3254,7 +3318,7 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
       (sl.length ? '<ul class="xl">' + sl.map(e => '<li>' + (e.hol ? '<span class="who w-hol">공휴일</span>' : whoTag(e.who)) + (e.ev || e.item ? '<button type="button" class="xt" data-' + (e.ev ? 'ev="' + esc(e.ev) : 'it="' + esc(e.item)) + '" data-k="ce-' + esc(e.ev || e.item) + '">' : '<span class="xt">') + '<b>' + esc(e.text) + '</b><small>' + esc([fmtTime(e.time), e.when, e.place, e.mb ? '아직 정해지지 않음' : e.wk ? '매주' : '', e.item ? '할 일 마감' : '', e.dad ? '라파일정표' : ''].filter(Boolean).join(' · ')) + '</small>' + (e.ev || e.item ? '</button>' : '</span>') + '</li>').join('') + '</ul>' : '<p class="none">이날은 일정이 없습니다.</p>') + dayLines(C.sel) + '</section></div></div>';
     paint($('#caMain'), h);
     h = nextHtml() + '<div class="no-g"><section class="panel"><div class="pn-h"><h2>매주 하는 일</h2><button type="button" class="linkish" data-x="week" data-k="x-week">+ 추가</button></div>' + xList(S.extras.filter(x => x.key === 'week').sort((p, q) => (DOW7.indexOf(p.sub) + 6) % 7 - (DOW7.indexOf(q.sub) + 6) % 7), '매주 정해진 일정을 넣으면 달력에 함께 나옵니다.') + '</section>' +
-      (API && store.get('fam-code', '') ? '<section class="panel"><div class="pn-h"><h2>휴대폰 달력에서 보기</h2><button type="button" class="linkish" id="icsCopy" data-k="ics">구독 주소 복사</button></div><p class="none">구글 캘린더의 ‘URL로 추가’나 아이폰의 ‘구독 캘린더 추가’에 붙여넣으세요. 주소에 가족 암호가 들어 있으니 가족끼리만 쓰세요.</p></section>' : '') + '</div>';
+      (API && store.get('fam-code', '') ? '<section class="panel"><div class="pn-h"><h2>가족에게 바로 열리는 링크</h2><button type="button" class="linkish" id="famLink" data-k="flink">가족 링크 복사</button></div><p class="none">받은 가족은 암호를 넣지 않아도 바로 일정이 보입니다. 링크에 가족 암호가 들어 있으니 가족 네 명에게만 보내세요.</p></section><section class="panel"><div class="pn-h"><h2>휴대폰 달력에서 보기</h2><button type="button" class="linkish" id="icsCopy" data-k="ics">구독 주소 복사</button></div><p class="none">구글 캘린더의 ‘URL로 추가’나 아이폰의 ‘구독 캘린더 추가’에 붙여넣으세요. 주소에 가족 암호가 들어 있으니 가족끼리만 쓰세요.</p></section>' : '') + '</div>';
     paint($('#caMore'), h);
   }
   /** 고른 날의 하루 한 줄: 쌓기 화면으로 이어진다 */
@@ -3366,6 +3430,7 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
 
   $('#caView').addEventListener('click', e => {
     if (e.target.closest('#retry')) return load();
+    if (e.target.closest('[data-mine]')) return shareMine();
     let b = e.target.closest('[data-line]');
     if (b) { K.day = b.dataset.line === ymd(today0()) ? '' : b.dataset.line; go('stack', '', 'push'); return drawLine(true); }
     b = e.target.closest('[data-cm]');
@@ -3375,6 +3440,7 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
     if ((b = e.target.closest('[data-newon]'))) return openEvent(null, { date: b.dataset.newon, who: b.dataset.nw || C.who });
     if ((b = e.target.closest('[data-ev]'))) { S.filter = { st: 'all', owner: '' }; saveFilter(); return go('event', b.dataset.ev, 'push'); }
     if ((b = e.target.closest('[data-it]'))) { const it = byId(b.dataset.it); if (it) { S.filter = { st: 'all', owner: '' }; saveFilter(); go('event', it.event, 'push'); showItem(it); } return; }
+    if (e.target.closest('#famLink')) return copyText(location.origin + location.pathname + '#k=' + encodeURIComponent(store.get('fam-code', ''))).then(() => toast('가족 링크를 복사했습니다.'), err => toast(errMsg(err)));
     if (e.target.closest('#icsCopy')) return copyText(API + '?ics=' + encodeURIComponent(store.get('fam-code', ''))).then(() => toast('구독 주소를 복사했습니다.'), err => toast(errMsg(err)));
     xClick(e);
   });
@@ -3635,7 +3701,7 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
         if (pending) return;
         if (seq !== wseq && !fresh) return refresh(true);
         if (seq === wseq) applyState(st);
-        syncOk();
+        syncOk(); sendMine();
       }, err => {
         loading = false; freshCb = null;
         setSync('err', '연결 실패');
@@ -3652,10 +3718,13 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
     showSnap();
     load();
     const app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-    if ((app || ART) && !S.me && !stack.length) openName(true);
+    
     loadDad();
     startNotices();
   }
+  // 가족 링크(#k=암호): 기기에 기억하고 주소에서는 지운다. #뒤는 서버로 가지 않는다
+  const lk = API && /^#k=(.+)$/.exec(location.hash || '');
+  if (lk) { try { store.set('fam-code', decodeURIComponent(lk[1])); } catch (e) {} history.replaceState(null, '', location.pathname + location.search); }
   if (ONLINE) { if (ART || store.get('fam-code', '')) { firstCall = call('getState'); firstCall.catch(() => {}); } }
   if (IS_GAS && google.script.url && google.script.url.getLocation) {
     let started = false;
