@@ -934,6 +934,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bar);box
 .cal .hint{gap:6px}.cal .hint .ce{font-size:14px;padding:2px 9px;-webkit-line-clamp:1}
 @media (max-width:640px){.cal-d .ce u{display:block;margin:0;padding:0;border:0;font-size:11.5px;line-height:1.2;opacity:.95}.cal-d .ce{-webkit-line-clamp:3;padding:2px 3px}}
 .cal-w button{white-space:nowrap}@media (max-width:640px){.cal-w.big button{padding:0 4px}}
+.ce.mb{background:#fff;color:var(--wc);box-shadow:none;border:1.5px dashed var(--wc)}.ce.mb u{border-color:var(--wc)}
 
 :root{--z:1.15}body{zoom:var(--z)}
 .sh-bar{flex-wrap:wrap}
@@ -3213,6 +3214,8 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
     fetch(window.FAM_DAD, { cache: 'no-store' }).then(r => r.json()).then(j => { DAD = j.events || []; if (S.loaded) render(); }).catch(() => {});
   }
   /** from~to(YYYY-MM-DD) 사이 날짜별 일정 */
+  // 연락이 와야 정해지는 일은 매주 확정된 일처럼 보이지 않게 점선으로 그린다
+  const isMaybe = x => x.key === 'week' && /연락/.test(x.when + ' ' + x.text);
   function calEvents(from, to, everyone) {
     const out = {}, add = (k, e) => { if (k < from || k > to || (!everyone && C.who && e.who !== C.who && e.who !== '가족' && !e.hol)) return; (out[k] = out[k] || []).push(e); };
     (S.settings.holidays || []).forEach(h => add(h[0], { hol: 1, who: '', text: h[1], o: 0 }));
@@ -3226,7 +3229,7 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
     });
     S.items.forEach(i => { const d = !i.done && parseDay(i.due); if (d) { const o = ownerTokens(i.owner); add(ymd(d), { who: o.length === 1 && WHO[o[0]] ? o[0] : '가족', text: i.task, item: i.id, o: 4 }); } });
     const wk = S.extras.filter(x => x.key === 'week');
-    for (let d = parseDay(from), z = parseDay(to); d <= z; d.setDate(d.getDate() + 1)) { const k = ymd(d); wk.forEach(x => { if (x.sub === DOW7[d.getDay()] && (!x.from || x.from <= k)) add(k, { who: x.who || '가족', text: x.text, when: x.when, wk: 1, o: 5 }); }); }
+    for (let d = parseDay(from), z = parseDay(to); d <= z; d.setDate(d.getDate() + 1)) { const k = ymd(d); wk.forEach(x => { if (x.sub === DOW7[d.getDay()] && (!x.from || x.from <= k)) add(k, { who: x.who || '가족', text: x.text, when: x.when, wk: 1, mb: isMaybe(x) ? 1 : 0, o: 5 }); }); }
     Object.keys(out).forEach(k => out[k].sort((a, b) => a.o - b.o || String(a.time || '').localeCompare(String(b.time || ''))));
     return out;
   }
@@ -3241,11 +3244,11 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
     for (const d = new Date(a); d <= z; d.setDate(d.getDate() + 1)) {
       const k = ymd(d), l = ev[k] || [], hol = l.some(e => e.hol);
       h += '<button type="button" class="cd' + (d.getMonth() !== C.m ? ' out' : '') + (k === now ? ' today' : '') + (d.getDay() === 0 || hol ? ' sun' : d.getDay() === 6 ? ' sat' : '') + '" data-d="' + k + '" data-k="cd-' + k + '" aria-pressed="' + (k === C.sel) + '" aria-label="' + esc(fmtDate(k) + (l.length ? ' 일정 ' + l.length + '개' : '')) + '"><b>' + d.getDate() + (lined[k] ? '<i class="bkm"></i>' : '') + '</b>' +
-        l.slice(0, lim).map(e => '<span class="ce ' + (e.hol ? 'w-hol' : whoCls(e.who)) + '">' + (e.hol ? '' : '<u>' + esc(e.who || '가족') + '</u>') + esc(e.who && e.text.indexOf(e.who + ' ') === 0 ? e.text.slice(e.who.length + 1) : e.text) + '</span>').join('') + (l.length > lim ? '<small>+' + (l.length - lim) + '</small>' : '') + '</button>';
+        l.slice(0, lim).map(e => '<span class="ce ' + (e.hol ? 'w-hol' : whoCls(e.who)) + (e.mb ? ' mb' : '') + '">' + (e.hol ? '' : '<u>' + esc(e.who || '가족') + '</u>') + esc(e.who && e.text.indexOf(e.who + ' ') === 0 ? e.text.slice(e.who.length + 1) : e.text) + '</span>').join('') + (l.length > lim ? '<small>+' + (l.length - lim) + '</small>' : '') + '</button>';
     }
     const sl = calEvents(C.sel, C.sel)[C.sel] || [];
-    h += '</div><p class="hint">' + ['가족'].concat(POSTS).map(p => '<span class="ce ' + whoCls(p) + '">' + (p === '가족' ? '가족 함께' : p) + '</span>').join('') + ' <i class="bkm"></i> 하루 한 줄을 쌓은 날</p></section><div class="cal-s"><section class="panel"><div class="pn-h"><h2>' + fmtDate(C.sel) + '</h2><button type="button" class="linkish" data-newon="' + C.sel + '" data-k="newon">+ 일정 추가</button></div>' +
-      (sl.length ? '<ul class="xl">' + sl.map(e => '<li>' + (e.hol ? '<span class="who w-hol">공휴일</span>' : whoTag(e.who)) + (e.ev || e.item ? '<button type="button" class="xt" data-' + (e.ev ? 'ev="' + esc(e.ev) : 'it="' + esc(e.item)) + '" data-k="ce-' + esc(e.ev || e.item) + '">' : '<span class="xt">') + '<b>' + esc(e.text) + '</b><small>' + esc([fmtTime(e.time), e.when, e.place, e.wk ? '매주' : '', e.item ? '할 일 마감' : '', e.dad ? '라파일정표' : ''].filter(Boolean).join(' · ')) + '</small>' + (e.ev || e.item ? '</button>' : '</span>') + '</li>').join('') + '</ul>' : '<p class="none">이날은 일정이 없습니다.</p>') + dayLines(C.sel) + '</section></div></div>';
+    h += '</div><p class="hint">' + ['가족'].concat(POSTS).map(p => '<span class="ce ' + whoCls(p) + '">' + (p === '가족' ? '가족 함께' : p) + '</span>').join('') + ' <span class="ce w-all mb">점선</span> 연락 오면 정해지는 일 <i class="bkm"></i> 하루 한 줄을 쌓은 날</p></section><div class="cal-s"><section class="panel"><div class="pn-h"><h2>' + fmtDate(C.sel) + '</h2><button type="button" class="linkish" data-newon="' + C.sel + '" data-k="newon">+ 일정 추가</button></div>' +
+      (sl.length ? '<ul class="xl">' + sl.map(e => '<li>' + (e.hol ? '<span class="who w-hol">공휴일</span>' : whoTag(e.who)) + (e.ev || e.item ? '<button type="button" class="xt" data-' + (e.ev ? 'ev="' + esc(e.ev) : 'it="' + esc(e.item)) + '" data-k="ce-' + esc(e.ev || e.item) + '">' : '<span class="xt">') + '<b>' + esc(e.text) + '</b><small>' + esc([fmtTime(e.time), e.when, e.place, e.mb ? '아직 정해지지 않음' : e.wk ? '매주' : '', e.item ? '할 일 마감' : '', e.dad ? '라파일정표' : ''].filter(Boolean).join(' · ')) + '</small>' + (e.ev || e.item ? '</button>' : '</span>') + '</li>').join('') + '</ul>' : '<p class="none">이날은 일정이 없습니다.</p>') + dayLines(C.sel) + '</section></div></div>';
     paint($('#caMain'), h);
     h = nextHtml() + '<div class="no-g"><section class="panel"><div class="pn-h"><h2>매주 하는 일</h2><button type="button" class="linkish" data-x="week" data-k="x-week">+ 추가</button></div>' + xList(S.extras.filter(x => x.key === 'week').sort((p, q) => (DOW7.indexOf(p.sub) + 6) % 7 - (DOW7.indexOf(q.sub) + 6) % 7), '매주 정해진 일정을 넣으면 달력에 함께 나옵니다.') + '</section>' +
       (API && store.get('fam-code', '') ? '<section class="panel"><div class="pn-h"><h2>휴대폰 달력에서 보기</h2><button type="button" class="linkish" id="icsCopy" data-k="ics">구독 주소 복사</button></div><p class="none">구글 캘린더의 ‘URL로 추가’나 아이폰의 ‘구독 캘린더 추가’에 붙여넣으세요. 주소에 가족 암호가 들어 있으니 가족끼리만 쓰세요.</p></section>' : '') + '</div>';
@@ -3264,7 +3267,7 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
     Object.keys(ev).sort().forEach(k => ev[k].forEach(e => { if (e.hol || !g[e.who]) return; if (e.wk) { const w = e.who + e.text; if (seen[w]) return; seen[w] = 1; } g[e.who].push([k, e]); }));
     const day = k => { const n = Math.round((parseDay(k) - today0()) / 864e5), d = parseDay(k); return n === 0 ? '오늘' : n === 1 ? '내일' : (d.getMonth() + 1) + '/' + d.getDate() + '(' + DAYS[d.getDay()] + ')'; };
     return '<h2 class="nx-h">앞으로 두 주</h2><div class="nxt">' + Object.keys(g).map(w => '<section class="panel ' + whoCls(w) + '"><div class="pn-h"><h2>' + (w === '가족' ? '가족 함께' : w) + '</h2><button type="button" class="linkish" data-newon="' + t + '" data-nw="' + w + '" data-k="nw-' + w + '" aria-label="' + w + ' 일정 추가">+ 추가</button></div>' +
-      (g[w].length ? '<ul class="nx-l">' + g[w].slice(0, 5).map(x => { const e = x[1], link = e.ev || e.item, s = [fmtTime(e.time), e.when, e.item ? '할 일' : ''].filter(Boolean).join(' · '); return '<li>' + (link ? '<button type="button" class="xt" data-' + (e.ev ? 'ev' : 'it') + '="' + esc(link) + '" data-k="nx-' + esc(link) + '">' : '<span class="xt">') + '<small>' + esc(day(x[0]) + (s ? ' · ' + s : '')) + '</small><b>' + esc(e.text) + '</b>' + (link ? '</button>' : '</span>') + '</li>'; }).join('') + '</ul>' + (g[w].length > 5 ? '<p class="none">그 밖에 ' + (g[w].length - 5) + '개가 달력에 있습니다.</p>' : '') : '<p class="none">아직 없습니다.</p>') + '</section>').join('') + '</div>';
+      (g[w].length ? '<ul class="nx-l">' + g[w].slice(0, 5).map(x => { const e = x[1], link = e.ev || e.item, s = [fmtTime(e.time), e.when, e.item ? '할 일' : ''].filter(Boolean).join(' · '); return '<li>' + (link ? '<button type="button" class="xt" data-' + (e.ev ? 'ev' : 'it') + '="' + esc(link) + '" data-k="nx-' + esc(link) + '">' : '<span class="xt">') + '<small>' + esc((e.mb ? '정해지지 않음' : day(x[0])) + (s ? ' · ' + s : '')) + '</small><b>' + esc(e.text) + '</b>' + (link ? '</button>' : '</span>') + '</li>'; }).join('') + '</ul>' + (g[w].length > 5 ? '<p class="none">그 밖에 ' + (g[w].length - 5) + '개가 달력에 있습니다.</p>' : '') : '<p class="none">아직 없습니다.</p>') + '</section>').join('') + '</div>';
   }
   const xList = (l, none) => l.length ? '<ul class="xl">' + l.map(x => '<li>' + whoTag(x.who) + '<button type="button" class="xt" data-xid="' + esc(x.id) + '" data-k="xx-' + esc(x.id) + '" aria-label="' + esc(x.text) + ' 고치기"><b>' + esc(x.text) + '</b><small>' + esc([x.sub, x.when].filter(Boolean).join(' · ')) + '</small></button>' + (/^https:\/\//.test(x.text) ? '<a class="linkish" href="' + esc(x.text) + '" target="_blank" rel="noopener">열기</a>' : '') + '</li>').join('') + '</ul>' : '<p class="none">' + none + '</p>';
 
