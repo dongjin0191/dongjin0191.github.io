@@ -925,6 +925,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bar);box
 .cal-n{background:#FFF4D6;color:#4A3500;border-radius:18px;padding:14px 18px;font-size:17px;line-height:1.5}.cal-q{margin:0 0 8px;font-weight:700;font-size:16px}.cal-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;font-size:16px}
 body:has(#caView:not([hidden])) .local-banner{display:none}.cal-n p{margin:0 0 8px}.cal-n p:last-child{margin:0}
 #codeIn{display:block;width:100%;box-sizing:border-box;min-height:54px;padding:10px 16px;font-size:20px;border:2px solid #8A8A96;border-radius:14px;background:#fff;color:#17171C}#codeIn:focus{outline:3px solid #1F3FA6;outline-offset:1px}
+.xl .tm{display:block;font-weight:800;font-size:16px;color:#33353D;font-variant-numeric:tabular-nums}
 
 /* ── 사람 색: 아빠 파랑 · 엄마 빨강 · 준형 하늘 · 진아 분홍 · 가족 함께 검정 ── */
 :root{--gen:#1F3FA6;--gen-soft:#E4E9F8;--gen-t:#1B3690;--acc:#C3201B;--acc-soft:#FBE5E3;--acc-t:#A21813;--sec:#007DB8;--sec-soft:#DDF1FB;--sec-t:#00608E;--jin:#DB1F7E;--jin-soft:#FDE4F0;--jin-t:#AE1261}
@@ -1782,12 +1783,19 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
   const byId = id => S.items.find(i => i.id === id);
   const evById = id => S.events.find(e => e.id === id) || null;
   const evItems = id => S.items.filter(i => i.event === id);
+  // 글에서 시각을 읽어 분으로: 17:30, 저녁 8:40에 마침, 오후 3시 30분. 시각이 없으면 맨 뒤로
+  const minOf = t => {
+    t = String(t || ''); const m = /(\d{1,2})\s*(?::\s*(\d{2})|시(?:\s*(\d{1,2})\s*분|\s*(반))?)/.exec(t), pm = /오후|저녁|밤/.test(t), am = /오전|아침|새벽/.test(t);
+    if (!m) return am ? 480 : /점심/.test(t) ? 720 : /저녁|밤/.test(t) ? 1140 : /오후/.test(t) ? 840 : 9999;
+    let h = +m[1]; if (pm && h < 12) h += 12; if (am && h === 12) h = 0;
+    return h * 60 + (+(m[2] || m[3]) || (m[4] ? 30 : 0));
+  };
   const byDate = (a, b) => {
     const da = parseDay(a.date), db = parseDay(b.date);
     if (da && db && da - db) return da - db;
     if (da && !db) return -1;
     if (!da && db) return 1;
-    return (a.order - b.order) || a.name.localeCompare(b.name, 'ko');
+    return minOf(a.time) - minOf(b.time) || (a.order - b.order) || a.name.localeCompare(b.name, 'ko');
   };
   const activeEvents = () => S.events.filter(e => e.status !== '보관').sort(byDate);
   const isPast = e => { const d = dday(e.date); return !!d && d.n < 0 && e.status !== '계속'; }; // '계속'이면 날짜가 지나도 첫 화면에 둠
@@ -3274,6 +3282,11 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
   const DOW7 = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
   const C = { y: today0().getFullYear(), m: today0().getMonth(), sel: ymd(today0()), who: '' };
   let DAD = null;
+  // 라파일정표에 시각이 없는 것 중 아빠가 알려 준 시각
+  const DAD_TIME = { '2026-12-22|동기연 연말송년회': '11:00' };
+  const dadList = () => (DAD || S.settings.dad || []).map(e => e.time || !DAD_TIME[e.date + '|' + e.title] ? e : Object.assign({}, e, { time: DAD_TIME[e.date + '|' + e.title] }));
+  // 하루 안의 차례: 공휴일·생일 → 시각 순 → 시각을 안 정한 일정. 누구 일정인지는 따지지 않는다
+  const dayOrder = (a, b) => (a.o < 2 ? 0 : 1) - (b.o < 2 ? 0 : 1) || minOf(a.time || a.when) - minOf(b.time || b.when) || a.o - b.o;
   // 아빠 일정의 원본은 라파일정표(events.json) 하나다. 여기서는 읽기만 한다.
   function loadDad() {
     if (!window.FAM_DAD) return;
@@ -3289,14 +3302,14 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
     S.people.forEach(p => { if (p.birth) yearly(p.birth, p.post, p.post + ' 생일'); });
     if (S.settings.wedding) yearly(S.settings.wedding, '가족', n => n ? '결혼 ' + n + '주년' : '결혼');
     S.events.forEach(e => { const d = parseDay(e.date); if (d) add(ymd(d), { who: e.who || '가족', text: e.name, time: e.time, place: e.place, ev: e.id, o: 2 }); });
-    (DAD || S.settings.dad || []).forEach(e => {
+    dadList().forEach(e => {
       const d = parseDay(e.date), z = parseDay(e.until || e.date); if (!d || !z) return;
       for (let i = 0; d <= z && i < 62; i++) { add(ymd(d), { who: '아빠', text: e.title + (e.label ? ' · ' + e.label : ''), time: e.time, dad: 1, o: 3 }); d.setDate(d.getDate() + 1); }
     });
     S.items.forEach(i => { const d = !i.done && parseDay(i.due); if (d) { const o = ownerTokens(i.owner); add(ymd(d), { who: o.length === 1 && WHO[o[0]] ? o[0] : '가족', text: i.task, item: i.id, o: 4 }); } });
     const wk = S.extras.filter(x => x.key === 'week');
     for (let d = parseDay(from), z = parseDay(to); d <= z; d.setDate(d.getDate() + 1)) { const k = ymd(d); wk.forEach(x => { if (x.sub === DOW7[d.getDay()] && (!x.from || x.from <= k)) add(k, { who: x.who || '가족', text: x.text, when: x.when, wk: 1, mb: isMaybe(x) ? 1 : 0, o: 5 }); }); }
-    Object.keys(out).forEach(k => out[k].sort((a, b) => a.o - b.o || String(a.time || '').localeCompare(String(b.time || ''))));
+    Object.keys(out).forEach(k => out[k].sort(dayOrder));
     return out;
   }
   // 가족 시트를 연결하기 전의 공개 주소: 아빠 일정 말고는 아직 들어 있지 않다
@@ -3316,9 +3329,9 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
     }
     const sl = calEvents(C.sel, C.sel)[C.sel] || [];
     h += '</div><p class="hint">' + ['가족'].concat(POSTS).map(p => '<span class="ce ' + whoCls(p) + '">' + (p === '가족' ? '가족 함께' : p) + '</span>').join('') + ' <span class="ce w-all mb">점선</span> 연락 오면 정해지는 일 <i class="bkm"></i> 하루 한 줄을 쌓은 날</p></section><div class="cal-s"><section class="panel"><div class="pn-h"><h2>' + fmtDate(C.sel) + '</h2><button type="button" class="linkish" data-newon="' + C.sel + '" data-k="newon">+ 일정 추가</button></div>' +
-      (sl.length ? '<ul class="xl">' + sl.map(e => '<li>' + (e.hol ? '<span class="who w-hol">공휴일</span>' : whoTag(e.who)) + (e.ev || e.item ? '<button type="button" class="xt" data-' + (e.ev ? 'ev="' + esc(e.ev) : 'it="' + esc(e.item)) + '" data-k="ce-' + esc(e.ev || e.item) + '">' : '<span class="xt">') + '<b>' + esc(e.text) + '</b><small>' + esc([fmtTime(e.time), e.when, e.place, e.mb ? '아직 정해지지 않음' : e.wk ? '매주' : '', e.item ? '할 일 마감' : '', e.dad ? '라파일정표' : ''].filter(Boolean).join(' · ')) + '</small>' + (e.ev || e.item ? '</button>' : '</span>') + '</li>').join('') + '</ul>' : '<p class="none">이날은 일정이 없습니다.</p>') + dayLines(C.sel) + '</section></div></div>';
+      (sl.length ? '<ul class="xl">' + sl.map(e => '<li>' + (e.hol ? '<span class="who w-hol">공휴일</span>' : whoTag(e.who)) + (e.ev || e.item ? '<button type="button" class="xt" data-' + (e.ev ? 'ev="' + esc(e.ev) : 'it="' + esc(e.item)) + '" data-k="ce-' + esc(e.ev || e.item) + '">' : '<span class="xt">') + (e.time || e.when ? '<span class="tm">' + esc(fmtTime(e.time) || e.when) + '</span>' : '') + '<b>' + esc(e.text) + '</b><small>' + esc([e.time ? e.when : '', e.place, e.mb ? '아직 정해지지 않음' : e.wk ? '매주' : '', e.item ? '할 일 마감' : '', e.dad ? '라파일정표' : ''].filter(Boolean).join(' · ')) + '</small>' + (e.ev || e.item ? '</button>' : '</span>') + '</li>').join('') + '</ul>' : '<p class="none">이날은 일정이 없습니다.</p>') + dayLines(C.sel) + '</section></div></div>';
     paint($('#caMain'), h);
-    h = nextHtml() + '<div class="no-g"><section class="panel"><div class="pn-h"><h2>매주 하는 일</h2><button type="button" class="linkish" data-x="week" data-k="x-week">+ 추가</button></div>' + xList(S.extras.filter(x => x.key === 'week').sort((p, q) => (DOW7.indexOf(p.sub) + 6) % 7 - (DOW7.indexOf(q.sub) + 6) % 7), '매주 정해진 일정을 넣으면 달력에 함께 나옵니다.') + '</section>' +
+    h = nextHtml() + '<div class="no-g"><section class="panel"><div class="pn-h"><h2>매주 하는 일</h2><button type="button" class="linkish" data-x="week" data-k="x-week">+ 추가</button></div>' + xList(S.extras.filter(x => x.key === 'week').sort((p, q) => (DOW7.indexOf(p.sub) + 6) % 7 - (DOW7.indexOf(q.sub) + 6) % 7 || minOf(p.when) - minOf(q.when)), '매주 정해진 일정을 넣으면 달력에 함께 나옵니다.') + '</section>' +
       (API && store.get('fam-code', '') ? '<section class="panel"><div class="pn-h"><h2>가족에게 바로 열리는 링크</h2><button type="button" class="linkish" id="famLink" data-k="flink">가족 링크 복사</button></div><p class="none">받은 가족은 암호를 넣지 않아도 바로 일정이 보입니다. 링크에 가족 암호가 들어 있으니 가족 네 명에게만 보내세요.</p></section><section class="panel"><div class="pn-h"><h2>휴대폰 달력에서 보기</h2><button type="button" class="linkish" id="icsCopy" data-k="ics">구독 주소 복사</button></div><p class="none">구글 캘린더의 ‘URL로 추가’나 아이폰의 ‘구독 캘린더 추가’에 붙여넣으세요. 주소에 가족 암호가 들어 있으니 가족끼리만 쓰세요.</p></section>' : '') + '</div>';
     paint($('#caMore'), h);
   }
@@ -3469,6 +3482,8 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
     S.extras.filter(isLine).forEach(x => { if (ok(x.who)) at(x.when).lines.push(x); });
     S.items.forEach(i => { if (i.done && i.doneAt && ok(splitPost(i.doneBy).post)) at(ymd(new Date(i.doneAt))).done.push(i); });
     S.events.forEach(e => { const d = parseDay(e.date), k = d && ymd(d); if (k && k <= now && (!K.who || !e.who || e.who === '가족' || e.who === K.who)) at(k).evs.push(e); });
+    if (!K.who || K.who === '아빠') dadList().forEach(e => { if (parseDay(e.date) && e.date <= now) at(e.date).evs.push({ name: e.title, time: e.time }); });
+    Object.keys(out).forEach(k => out[k].evs.sort((a, b) => minOf(a.time) - minOf(b.time)));
     Object.keys(out).forEach(k => out[k].lines.sort((a, b) => POSTS.indexOf(a.who) - POSTS.indexOf(b.who)));
     return out;
   }
