@@ -922,6 +922,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bar);box
 @media (min-width:700px){.nxt{grid-template-columns:repeat(2,minmax(0,1fr))}.nxt .w-all{grid-column:1/-1}}@media (min-width:1200px){.nxt{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:640px){.cal-h h2{font-size:20px;white-space:nowrap}.cal-h .hnav{padding:0 10px}.cal-w{gap:4px}.cal-w button{flex:1;padding:0 4px}.cal-d .ce{font-size:12.5px;line-height:1.3;white-space:normal;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding:1px 2px}.cd b .bkm{width:9px}}
 @media (max-width:640px){.wc .ic{display:none}}
+.cal-n{background:#FFF4D6;color:#4A3500;border-radius:18px;padding:14px 18px;font-size:17px;line-height:1.5}.cal-q{margin:0 0 8px;font-weight:700;font-size:16px}.cal-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;font-size:16px}
 
 /* ── 사람 색: 아빠 파랑 · 엄마 빨강 · 준형 하늘 · 진아 분홍 · 가족 함께 검정 ── */
 :root{--gen:#1F3FA6;--gen-soft:#E4E9F8;--gen-t:#1B3690;--acc:#C3201B;--acc-soft:#FBE5E3;--acc-t:#A21813;--sec:#007DB8;--sec-soft:#DDF1FB;--sec-t:#00608E;--jin:#DB1F7E;--jin-soft:#FDE4F0;--jin-t:#AE1261}
@@ -3233,14 +3234,16 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
     Object.keys(out).forEach(k => out[k].sort((a, b) => a.o - b.o || String(a.time || '').localeCompare(String(b.time || ''))));
     return out;
   }
+  // 가족 시트를 연결하기 전의 공개 주소: 아빠 일정 말고는 아직 들어 있지 않다
+  const NOFAM = () => !ONLINE && !S.events.length && !S.extras.some(x => x.key === 'week');
   function renderCal() {
     document.title = S.settings.title || DEFAULT_SETTINGS.title;
     if (!S.loaded) return;
     const first = new Date(C.y, C.m, 1), a = new Date(C.y, C.m, 1 - (first.getDay() + 6) % 7), last = new Date(C.y, C.m + 1, 0), z = new Date(C.y, C.m + 1, (7 - last.getDay()) % 7), lim = window.innerWidth <= 640 ? 2 : 3, lined = {};
     S.extras.filter(isLine).forEach(x => { if (!C.who || x.who === C.who) lined[x.when] = 1; });
     const ev = calEvents(ymd(a), ymd(z)), now = ymd(today0());
-    let h = '<div class="cal-g"><section class="cal"><div class="cal-h"><h2>' + C.y + '년 ' + (C.m + 1) + '월</h2><button type="button" class="hnav" data-cm="-1" data-k="cm-p" aria-label="이전 달">‹</button><button type="button" class="hnav" data-cm="0" data-k="cm-t">오늘</button><button type="button" class="hnav" data-cm="1" data-k="cm-n" aria-label="다음 달">›</button></div>' +
-      '<div class="cal-w" role="group" aria-label="누구 일정을 볼지 고르기">' + ['', '아빠', '엄마', '준형', '진아'].map(w => '<button type="button" data-cw="' + w + '" data-k="cw-' + w + '" class="' + (w ? whoCls(w) : 'w-all') + '" aria-pressed="' + (C.who === w) + '">' + (w || '모두') + '</button>').join('') + '</div><div class="cal-d">' + '월화수목금토일'.split('').map(x => '<span class="dw">' + x + '</span>').join('');
+    let h = (NOFAM() ? '<div class="cal-n"><b>이 주소에는 아직 아빠 일정만 나옵니다.</b> 엄마·준형·진아와 가족 일정은 가족 구글 시트를 연결하면 보입니다.</div>' : '') + '<div class="cal-g"><section class="cal"><div class="cal-h"><h2>' + C.y + '년 ' + (C.m + 1) + '월</h2><button type="button" class="hnav" data-cm="-1" data-k="cm-p" aria-label="이전 달">‹</button><button type="button" class="hnav" data-cm="0" data-k="cm-t">오늘</button><button type="button" class="hnav" data-cm="1" data-k="cm-n" aria-label="다음 달">›</button></div>' +
+      '<p class="cal-q">누구 일정을 볼까요?</p><div class="cal-w" role="group" aria-label="누구 일정을 볼지 고르기">' + ['', '아빠', '엄마', '준형', '진아'].map(w => '<button type="button" data-cw="' + w + '" data-k="cw-' + w + '" class="' + (w ? whoCls(w) : 'w-all') + '" aria-pressed="' + (C.who === w) + '">' + (w || '모두') + '</button>').join('') + '</div>' + (C.who ? '<p class="cal-f" role="status"><span><b>' + C.who + '</b>' + (C.who === '준형' ? '과' : '와') + ' 가족 일정만 보는 중입니다.</span><button type="button" class="btn ghost" data-cw="" data-k="cw-all">모두 보기</button></p>' : '') + '<div class="cal-d">' + '월화수목금토일'.split('').map(x => '<span class="dw">' + x + '</span>').join('');
     for (const d = new Date(a); d <= z; d.setDate(d.getDate() + 1)) {
       const k = ymd(d), l = ev[k] || [], hol = l.some(e => e.hol);
       h += '<button type="button" class="cd' + (d.getMonth() !== C.m ? ' out' : '') + (k === now ? ' today' : '') + (d.getDay() === 0 || hol ? ' sun' : d.getDay() === 6 ? ' sat' : '') + '" data-d="' + k + '" data-k="cd-' + k + '" aria-pressed="' + (k === C.sel) + '" aria-label="' + esc(fmtDate(k) + (l.length ? ' 일정 ' + l.length + '개' : '')) + '"><b>' + d.getDate() + (lined[k] ? '<i class="bkm"></i>' : '') + '</b>' +
@@ -3267,7 +3270,7 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
     Object.keys(ev).sort().forEach(k => ev[k].forEach(e => { if (e.hol || !g[e.who]) return; if (e.wk) { const w = e.who + e.text; if (seen[w]) return; seen[w] = 1; } g[e.who].push([k, e]); }));
     const day = k => { const n = Math.round((parseDay(k) - today0()) / 864e5), d = parseDay(k); return n === 0 ? '오늘' : n === 1 ? '내일' : (d.getMonth() + 1) + '/' + d.getDate() + '(' + DAYS[d.getDay()] + ')'; };
     return '<h2 class="nx-h">앞으로 두 주</h2><div class="nxt">' + Object.keys(g).map(w => '<section class="panel ' + whoCls(w) + '"><div class="pn-h"><h2>' + (w === '가족' ? '가족 함께' : w) + '</h2><button type="button" class="linkish" data-newon="' + t + '" data-nw="' + w + '" data-k="nw-' + w + '" aria-label="' + w + ' 일정 추가">+ 추가</button></div>' +
-      (g[w].length ? '<ul class="nx-l">' + g[w].slice(0, 5).map(x => { const e = x[1], link = e.ev || e.item, s = [fmtTime(e.time), e.when, e.item ? '할 일' : ''].filter(Boolean).join(' · '); return '<li>' + (link ? '<button type="button" class="xt" data-' + (e.ev ? 'ev' : 'it') + '="' + esc(link) + '" data-k="nx-' + esc(link) + '">' : '<span class="xt">') + '<small>' + esc((e.mb ? '정해지지 않음' : day(x[0])) + (s ? ' · ' + s : '')) + '</small><b>' + esc(e.text) + '</b>' + (link ? '</button>' : '</span>') + '</li>'; }).join('') + '</ul>' + (g[w].length > 5 ? '<p class="none">그 밖에 ' + (g[w].length - 5) + '개가 달력에 있습니다.</p>' : '') : '<p class="none">아직 없습니다.</p>') + '</section>').join('') + '</div>';
+      (g[w].length ? '<ul class="nx-l">' + g[w].slice(0, 5).map(x => { const e = x[1], link = e.ev || e.item, s = [fmtTime(e.time), e.when, e.item ? '할 일' : ''].filter(Boolean).join(' · '); return '<li>' + (link ? '<button type="button" class="xt" data-' + (e.ev ? 'ev' : 'it') + '="' + esc(link) + '" data-k="nx-' + esc(link) + '">' : '<span class="xt">') + '<small>' + esc((e.mb ? '정해지지 않음' : day(x[0])) + (s ? ' · ' + s : '')) + '</small><b>' + esc(e.text) + '</b>' + (link ? '</button>' : '</span>') + '</li>'; }).join('') + '</ul>' + (g[w].length > 5 ? '<p class="none">그 밖에 ' + (g[w].length - 5) + '개가 달력에 있습니다.</p>' : '') : '<p class="none">' + (NOFAM() && w !== '아빠' ? '가족 시트를 연결하면 보입니다.' : '아직 없습니다.') + '</p>') + '</section>').join('') + '</div>';
   }
   const xList = (l, none) => l.length ? '<ul class="xl">' + l.map(x => '<li>' + whoTag(x.who) + '<button type="button" class="xt" data-xid="' + esc(x.id) + '" data-k="xx-' + esc(x.id) + '" aria-label="' + esc(x.text) + ' 고치기"><b>' + esc(x.text) + '</b><small>' + esc([x.sub, x.when].filter(Boolean).join(' · ')) + '</small></button>' + (/^https:\/\//.test(x.text) ? '<a class="linkish" href="' + esc(x.text) + '" target="_blank" rel="noopener">열기</a>' : '') + '</li>').join('') + '</ul>' : '<p class="none">' + none + '</p>';
 
@@ -3367,7 +3370,7 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
     if (b) { K.day = b.dataset.line === ymd(today0()) ? '' : b.dataset.line; go('stack', '', 'push'); return drawLine(true); }
     b = e.target.closest('[data-cm]');
     if (b) { const n = +b.dataset.cm, t = today0(), d = n ? new Date(C.y, C.m + n, 1) : t; C.y = d.getFullYear(); C.m = d.getMonth(); C.sel = ymd(d.getFullYear() === t.getFullYear() && d.getMonth() === t.getMonth() ? t : d); return render(); }
-    if ((b = e.target.closest('[data-cw]'))) { C.who = b.dataset.cw; return render(); }
+    if ((b = e.target.closest('[data-cw]'))) { C.who = b.dataset.cw === C.who ? '' : b.dataset.cw; return render(); }
     if ((b = e.target.closest('[data-d]'))) { C.sel = b.dataset.d; const d = parseDay(C.sel); C.y = d.getFullYear(); C.m = d.getMonth(); return render(); }
     if ((b = e.target.closest('[data-newon]'))) return openEvent(null, { date: b.dataset.newon, who: b.dataset.nw || C.who });
     if ((b = e.target.closest('[data-ev]'))) { S.filter = { st: 'all', owner: '' }; saveFilter(); return go('event', b.dataset.ev, 'push'); }
