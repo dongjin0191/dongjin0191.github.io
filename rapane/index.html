@@ -670,7 +670,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bar);box
 .toast span{padding:4px 0}
 .toast button{flex:none;border:0;background:rgba(255,255,255,.1);color:#FFD3B0;font-weight:700;border-radius:99px;padding:8px 12px;min-height:38px}
 
-/* ── 역할 색: 준형 파랑 · 아빠 황토 · 엄마 빨강 · 진아 분홍 ── */
+/* ── 역할 색: 아빠 파랑 · 엄마 빨강 · 준형 하늘 · 진아 분홍 ── */
 .r-sec{--rc:var(--sec);--rs:var(--sec-soft);--rt:var(--sec-t)}
 .r-gen{--rc:var(--gen);--rs:var(--gen-soft);--rt:var(--gen-t)}
 .r-acc{--rc:var(--acc);--rs:var(--acc-soft);--rt:var(--acc-t)}
@@ -923,6 +923,18 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bar);box
 @media (max-width:640px){.cal-h h2{font-size:20px;white-space:nowrap}.cal-h .hnav{padding:0 10px}.cal-w{gap:4px}.cal-w button{flex:1;padding:0 4px}.cal-d .ce{font-size:12.5px;line-height:1.3;white-space:normal;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding:1px 2px}.cd b .bkm{width:9px}}
 @media (max-width:640px){.wc .ic{display:none}}
 
+/* ── 사람 색: 아빠 파랑 · 엄마 빨강 · 준형 하늘 · 진아 분홍 · 가족 함께 검정 ── */
+:root{--gen:#1F3FA6;--gen-soft:#E4E9F8;--gen-t:#1B3690;--acc:#C3201B;--acc-soft:#FBE5E3;--acc-t:#A21813;--sec:#007DB8;--sec-soft:#DDF1FB;--sec-t:#00608E;--jin:#DB1F7E;--jin-soft:#FDE4F0;--jin-t:#AE1261}
+.w-all{--wc:#33353D;--wb:#33353D;--wt:#fff}.w-dad{--wc:#1F3FA6;--wb:#1F3FA6;--wt:#fff}.w-mom{--wc:#C3201B;--wb:#C3201B;--wt:#fff}.w-jun{--wc:#007DB8;--wb:#007DB8;--wt:#fff}.w-jin{--wc:#DB1F7E;--wb:#DB1F7E;--wt:#fff}
+.g.r-gen{--g0:28,52,130;--g1:#24408F;--ga:#BCCBF7;--gb:#7F97E0}.g.r-acc{--g0:140,34,30;--g1:#94302B;--ga:#F7B9B4;--gb:#E07D76}.g.r-sec{--g0:0,92,136;--g1:#0A6A99;--ga:#A9DEF7;--gb:#5DB6E0}.g.r-jin{--g0:158,24,92;--g1:#A62A68;--ga:#FBB9D8;--gb:#EA7BB1}
+.tag.role{background:var(--rc);color:#fff}.pe-h .ava,.ava[class*=r-]{background:var(--rc);color:#fff}
+.cal-w button,.cal-w .w-all{background:#fff;color:var(--wc);box-shadow:inset 0 0 0 2px var(--wc)}.cal-w button[aria-pressed=true],.cal-w .w-all[aria-pressed=true]{background:var(--wc);color:#fff}
+.d-grid>b,.d-grid>b.w-all{background:none;color:var(--wc)}
+.ce u{text-decoration:none;font-weight:700;margin-right:4px;padding-right:4px;border-right:1.5px solid rgba(255,255,255,.6)}
+.cal .hint{gap:6px}.cal .hint .ce{font-size:14px;padding:2px 9px;-webkit-line-clamp:1}
+@media (max-width:640px){.cal-d .ce u{display:block;margin:0;padding:0;border:0;font-size:11.5px;line-height:1.2;opacity:.95}.cal-d .ce{-webkit-line-clamp:3;padding:2px 3px}}
+.cal-w button{white-space:nowrap}@media (max-width:640px){.cal-w.big button{padding:0 4px}}
+
 :root{--z:1.15}body{zoom:var(--z)}
 .sh-bar{flex-wrap:wrap}
 .fs{display:flex;align-items:center;gap:4px;margin-right:auto;background:var(--card);box-shadow:var(--shadow);border-radius:99px;padding:0 5px 0 16px;min-height:44px}
@@ -943,7 +955,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bar);box
 <div class="local-banner" hidden>가족 시트를 연결하기 전입니다. 지금 넣는 내용은 <b>이 기기에만</b> 저장되고 가족에게 보이지 않습니다.</div>
 <header class="top">
   <div class="top-in">
-    <button type="button" class="t-logo" id="topLogo" title="홈으로"><img id="logo" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2096%2096%22%3E%3Crect%20width%3D%2296%22%20height%3D%2296%22%20rx%3D%2248%22%20fill%3D%22%2317181C%22/%3E%3Cpath%20d%3D%22M20%2047%2048%2023l28%2024v25a4%204%200%200%201-4%204H24a4%204%200%200%201-4-4z%22%20fill%3D%22%23fff%22/%3E%3Cg%3E%3Ccircle%20cx%3D%2233%22%20cy%3D%2252%22%20r%3D%226%22%20fill%3D%22%23B8892F%22/%3E%3Cpath%20d%3D%22M24.500%2076V69a8.500%208.500%200%200%201%2017%200v7z%22%20fill%3D%22%23B8892F%22/%3E%3Ccircle%20cx%3D%2263%22%20cy%3D%2252%22%20r%3D%226%22%20fill%3D%22%23D2483F%22/%3E%3Cpath%20d%3D%22M54.500%2076V69a8.500%208.500%200%200%201%2017%200v7z%22%20fill%3D%22%23D2483F%22/%3E%3Ccircle%20cx%3D%2243.500%22%20cy%3D%2260%22%20r%3D%224.600%22%20fill%3D%22%232F74D0%22/%3E%3Cpath%20d%3D%22M37%2076v-4a6.500%206.500%200%200%201%2011%200v4z%22%20fill%3D%22%232F74D0%22/%3E%3Ccircle%20cx%3D%2253%22%20cy%3D%2262%22%20r%3D%224.200%22%20fill%3D%22%23D9509A%22/%3E%3Cpath%20d%3D%22M48%2076v-3a5.500%205.500%200%200%201%2010%200v3z%22%20fill%3D%22%23D9509A%22/%3E%3C/g%3E%3C/svg%3E%0A"><span id="topOrg">라파네 가족</span></button>
+    <button type="button" class="t-logo" id="topLogo" title="홈으로"><img id="logo" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2096%2096%22%3E%3Crect%20width%3D%2296%22%20height%3D%2296%22%20rx%3D%2248%22%20fill%3D%22%2317181C%22/%3E%3Cpath%20d%3D%22M20%2047%2048%2023l28%2024v25a4%204%200%200%201-4%204H24a4%204%200%200%201-4-4z%22%20fill%3D%22%23fff%22/%3E%3Cg%3E%3Ccircle%20cx%3D%2233%22%20cy%3D%2252%22%20r%3D%226%22%20fill%3D%22%231F3FA6%22/%3E%3Cpath%20d%3D%22M24.500%2076V69a8.500%208.500%200%200%201%2017%200v7z%22%20fill%3D%22%231F3FA6%22/%3E%3Ccircle%20cx%3D%2263%22%20cy%3D%2252%22%20r%3D%226%22%20fill%3D%22%23C3201B%22/%3E%3Cpath%20d%3D%22M54.500%2076V69a8.500%208.500%200%200%201%2017%200v7z%22%20fill%3D%22%23C3201B%22/%3E%3Ccircle%20cx%3D%2243.500%22%20cy%3D%2260%22%20r%3D%224.600%22%20fill%3D%22%23007DB8%22/%3E%3Cpath%20d%3D%22M37%2076v-4a6.500%206.500%200%200%201%2011%200v4z%22%20fill%3D%22%23007DB8%22/%3E%3Ccircle%20cx%3D%2253%22%20cy%3D%2262%22%20r%3D%224.200%22%20fill%3D%22%23DB1F7E%22/%3E%3Cpath%20d%3D%22M48%2076v-3a5.500%205.500%200%200%201%2010%200v3z%22%20fill%3D%22%23DB1F7E%22/%3E%3C/g%3E%3C/svg%3E%0A"><span id="topOrg">라파네 가족</span></button>
     <nav class="pills" id="topNav" aria-label="메뉴"></nav>
     <div class="tb-right" id="topRight">
       <button type="button" class="sync load" title="눌러서 새 내용 불러오기"><i></i><span>불러오는 중…</span></button>
@@ -1008,7 +1020,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bar);box
         <button type="button" class="icon-btn print-btn" id="printBtn" title="지금 보이는 목록 인쇄" aria-label="인쇄"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></button>
       </div>
     </div>
-    <div class="local-banner" hidden>미리보기 화면입니다. 체크한 내용이 <b>이 컴퓨터에만</b> 저장됩니다. 가족 시트에 연결하면 모두 함께 씁니다.</div>
+    <div class="local-banner" hidden>가족 시트를 연결하기 전입니다. 지금 넣는 내용은 <b>이 기기에만</b> 저장되고 가족에게 보이지 않습니다.</div>
   </div>
 
   <div class="layout">
@@ -1962,7 +1974,7 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
       '<span class="g-v">' + viz + '</span><span class="g-f"><span>' + r.done + '개 완료</span><span>모두 ' + r.total + '개</span></span></button>';
   }
   /* 왼쪽 그림: 네 식구. 고른 사람만 또렷하게 보인다 */
-  const FIG = [['아빠', 74, 92, 30, 118, '#B8892F'], ['엄마', 286, 104, 28, 110, '#D2483F'], ['준형', 150, 126, 25, 96, '#2F74D0'], ['진아', 216, 142, 23, 84, '#D9509A']];
+  const FIG = [['아빠', 74, 92, 30, 118, '#1F3FA6'], ['엄마', 286, 104, 28, 110, '#C3201B'], ['준형', 150, 126, 25, 96, '#007DB8'], ['진아', 216, 142, 23, 84, '#DB1F7E']];
   const famSvg = me => '<svg class="fam' + (me ? '' : ' any') + '" viewBox="0 0 360 270" aria-hidden="true">' + FIG.map(f => { const x = f[1], y = f[2], r = f[3], w = r * 1.45, b = y + r + 6; return '<g class="p' + (me && me.post === f[0] ? ' on' : '') + '" fill="' + f[5] + '"><circle cx="' + x + '" cy="' + y + '" r="' + r + '"/><path d="M' + (x - w) + ' 258V' + (b + w) + 'a' + w + ' ' + w + ' 0 0 1 ' + 2 * w + ' 0V258z"/><text x="' + x + '" y="236" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">' + f[0] + '</text></g>'; }).join('') + '<path d="M14 259H346" stroke="#17181C" stroke-width="3" stroke-linecap="round"/></svg>';
   function meHtml(ev, s) {
     const me = S.me, mine = s ? s.items.filter(i => !i.done && (!me || ownerTokens(i.owner).indexOf(me.post) >= 0)).length : 0;
@@ -3229,10 +3241,10 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
     for (const d = new Date(a); d <= z; d.setDate(d.getDate() + 1)) {
       const k = ymd(d), l = ev[k] || [], hol = l.some(e => e.hol);
       h += '<button type="button" class="cd' + (d.getMonth() !== C.m ? ' out' : '') + (k === now ? ' today' : '') + (d.getDay() === 0 || hol ? ' sun' : d.getDay() === 6 ? ' sat' : '') + '" data-d="' + k + '" data-k="cd-' + k + '" aria-pressed="' + (k === C.sel) + '" aria-label="' + esc(fmtDate(k) + (l.length ? ' 일정 ' + l.length + '개' : '')) + '"><b>' + d.getDate() + (lined[k] ? '<i class="bkm"></i>' : '') + '</b>' +
-        l.slice(0, lim).map(e => '<span class="ce ' + (e.hol ? 'w-hol' : whoCls(e.who)) + '">' + esc(e.text) + '</span>').join('') + (l.length > lim ? '<small>+' + (l.length - lim) + '</small>' : '') + '</button>';
+        l.slice(0, lim).map(e => '<span class="ce ' + (e.hol ? 'w-hol' : whoCls(e.who)) + '">' + (e.hol ? '' : '<u>' + esc(e.who || '가족') + '</u>') + esc(e.who && e.text.indexOf(e.who + ' ') === 0 ? e.text.slice(e.who.length + 1) : e.text) + '</span>').join('') + (l.length > lim ? '<small>+' + (l.length - lim) + '</small>' : '') + '</button>';
     }
     const sl = calEvents(C.sel, C.sel)[C.sel] || [];
-    h += '</div><p class="hint"><span class="ce w-all">진한 색</span> 가족이 함께하는 일정 <i class="bkm"></i> 하루 한 줄을 쌓은 날</p></section><div class="cal-s"><section class="panel"><div class="pn-h"><h2>' + fmtDate(C.sel) + '</h2><button type="button" class="linkish" data-newon="' + C.sel + '" data-k="newon">+ 일정 추가</button></div>' +
+    h += '</div><p class="hint">' + ['가족'].concat(POSTS).map(p => '<span class="ce ' + whoCls(p) + '">' + (p === '가족' ? '가족 함께' : p) + '</span>').join('') + ' <i class="bkm"></i> 하루 한 줄을 쌓은 날</p></section><div class="cal-s"><section class="panel"><div class="pn-h"><h2>' + fmtDate(C.sel) + '</h2><button type="button" class="linkish" data-newon="' + C.sel + '" data-k="newon">+ 일정 추가</button></div>' +
       (sl.length ? '<ul class="xl">' + sl.map(e => '<li>' + (e.hol ? '<span class="who w-hol">공휴일</span>' : whoTag(e.who)) + (e.ev || e.item ? '<button type="button" class="xt" data-' + (e.ev ? 'ev="' + esc(e.ev) : 'it="' + esc(e.item)) + '" data-k="ce-' + esc(e.ev || e.item) + '">' : '<span class="xt">') + '<b>' + esc(e.text) + '</b><small>' + esc([fmtTime(e.time), e.when, e.place, e.wk ? '매주' : '', e.item ? '할 일 마감' : '', e.dad ? '라파일정표' : ''].filter(Boolean).join(' · ')) + '</small>' + (e.ev || e.item ? '</button>' : '</span>') + '</li>').join('') + '</ul>' : '<p class="none">이날은 일정이 없습니다.</p>') + dayLines(C.sel) + '</section></div></div>';
     paint($('#caMain'), h);
     h = nextHtml() + '<div class="no-g"><section class="panel"><div class="pn-h"><h2>매주 하는 일</h2><button type="button" class="linkish" data-x="week" data-k="x-week">+ 추가</button></div>' + xList(S.extras.filter(x => x.key === 'week').sort((p, q) => (DOW7.indexOf(p.sub) + 6) % 7 - (DOW7.indexOf(q.sub) + 6) % 7), '매주 정해진 일정을 넣으면 달력에 함께 나옵니다.') + '</section>' +
