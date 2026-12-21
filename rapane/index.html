@@ -885,6 +885,44 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bar);box
 @media (max-width:640px){.sh-bar{padding:0 10px;gap:6px}.sh-bar button{flex:1;padding:0 6px;font-size:14.5px}}
 @media print{.sh-bar{display:none}}
 
+/* ── 쌓기 ── */
+.st-f{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.st-f label{grid-column:1/-1;font-size:18px;font-weight:700;letter-spacing:-.02em}
+.st-f input{min-width:0;font:inherit;font-size:17px;border:1.5px solid var(--line-2);border-radius:14px;padding:0 14px;min-height:52px;background:#fff;color:var(--ink)}
+.st-f input:disabled{background:var(--soft)}.st-f .btn{min-height:52px;min-width:76px}
+#stMain{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.bricks{display:grid;gap:6px}.bk-r,.bk-d{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.bk-r{border-radius:12px}.bk-r.on{box-shadow:0 0 0 3px #F1E3DB;background:#F1E3DB}
+.bk{min-width:0;min-height:58px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--muted);padding:5px 8px;text-align:left;display:flex;flex-direction:column;gap:1px;overflow:hidden}
+.bk b{font-size:15px;font-weight:600}.bk span{font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk.full{background:#A9512F;border-color:#A9512F;color:#fff}.bk.out{opacity:.4}
+.bk.today b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}.bk.today:not(.full){color:var(--ink);border-color:var(--ink)}
+.bk[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.bk-d{text-align:center;font-size:13.5px;color:var(--muted)}
+.wall .hint{margin:12px 0 0}
+.st-two{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.st-w,.st-m{list-style:none;margin:0;padding:0}.st-w li,.st-m li{border-top:1px solid var(--line);padding:10px 0}.st-m li{padding:2px 0}
+.st-w h3{margin:0 0 4px;font-size:14.5px;font-weight:600;color:var(--muted)}
+.st-w .ln{display:flex;gap:10px;align-items:baseline;margin:6px 0;font-size:16.5px;line-height:1.5;overflow-wrap:anywhere}.st-w .ln>span:last-child{min-width:0}
+.st-w .sm{margin:4px 0;font-size:14.5px;line-height:1.5;color:var(--muted)}.st-w .sm b{color:var(--ink-2);font-weight:600;margin-right:4px}
+.st-m .xt{width:100%}.st-m .xt small{margin-bottom:2px}.st-m .xt span{display:block;font-size:16px;line-height:1.55;overflow-wrap:anywhere}.st-m .xt:hover small{text-decoration:underline}
+@keyframes bkdrop{from{transform:translateY(-46px);opacity:0}60%{transform:none;opacity:1}78%{transform:translateY(-4px)}to{transform:none}}
+.bk.drop{animation:bkdrop .6s ease-in}@media (prefers-reduced-motion:reduce){.bk.drop{animation:none}}
+@media (min-width:980px){.st-two{grid-template-columns:repeat(2,minmax(0,1fr))}.bk{min-height:64px}}
+@media (max-width:640px){.st-f{padding:14px 12px}.bricks,.bk-r,.bk-d{gap:4px}.bk{min-height:46px;padding:4px 2px;align-items:center;justify-content:center}.bk span{display:none}}
+/* ── 첫 화면 달력 ── */
+#caMain,#caMore{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.fw .sh-bar{padding:0;margin:0}
+.w-all{--wb:#33353D;--wt:#fff}.cal-w .w-all{background:#E6E6EC;color:#33353D}.cal-w .w-all[aria-pressed=true]{background:#33353D;color:#fff}.d-grid .w-all{background:none}
+.dw:first-child{color:var(--muted)}.dw:nth-child(6){color:#2F74D0}.dw:nth-child(7){color:#C43A3F}
+.bkm{display:inline-block;width:12px;height:7px;border-radius:2px;background:#A9512F}.cd b{position:relative}.cd b .bkm{position:absolute;left:calc(100% + 2px);top:10px}
+.cal .hint{margin:12px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.cal .hint .bkm{margin-left:8px}
+.d-ln{border-top:1px solid var(--line);margin-top:8px;padding-top:12px}.d-ln h3{margin:0 0 6px;font-size:15px;font-weight:700}.d-ln .ln{display:flex;gap:10px;align-items:baseline;margin:6px 0;font-size:16px;line-height:1.5;overflow-wrap:anywhere}.d-ln .btn{width:100%;margin-top:6px}
+.nx-h{margin:8px 4px 0;font-size:20px;font-weight:700;letter-spacing:-.02em}.nxt{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.nxt .panel{background:var(--card)}.nxt .panel .pn-h h2{background:var(--wb);color:var(--wt);border-radius:9px;padding:3px 11px;font-size:16.5px}
+.nx-l{list-style:none;margin:0;padding:0}.nx-l li{border-top:1px solid var(--line)}.nx-l .xt{width:100%}.nx-l .xt b{font-size:16px}
+@media (min-width:700px){.nxt{grid-template-columns:repeat(2,minmax(0,1fr))}.nxt .w-all{grid-column:1/-1}}@media (min-width:1200px){.nxt{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:640px){.cal-h h2{font-size:20px;white-space:nowrap}.cal-h .hnav{padding:0 10px}.cal-w{gap:4px}.cal-w button{flex:1;padding:0 4px}.cal-d .ce{font-size:12.5px;line-height:1.3;white-space:normal;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding:1px 2px}.cd b .bkm{width:9px}}
+@media (max-width:640px){.wc .ic{display:none}}
+
 :root{--z:1.15}body{zoom:var(--z)}
 .sh-bar{flex-wrap:wrap}
 .fs{display:flex;align-items:center;gap:4px;margin-right:auto;background:var(--card);box-shadow:var(--shadow);border-radius:99px;padding:0 5px 0 16px;min-height:44px}
@@ -917,14 +955,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bar);box
 
 <!-- ═════════ 홈 ═════════ -->
 <div id="dashView">
-  <div class="sh-bar" id="shBar" aria-label="가족에게 알리기">
-    <div class="fs" role="group" aria-label="글씨 크기"><span>글씨</span><button type="button" data-fs="1" aria-label="보통 글씨">가</button><button type="button" data-fs="1.15" aria-label="큰 글씨">가</button><button type="button" data-fs="1.3" aria-label="아주 큰 글씨">가</button></div>
-<button type="button" id="shCopy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>주소 복사</button>
-    <button type="button" id="shKakao" class="kt"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4C6.900 4 3 7.200 3 11.100c0 2.500 1.700 4.700 4.200 5.900l-.8 3.200 3.700-2.300c.6.100 1.300.2 1.900.2 5.100 0 9-3.200 9-7S17.100 4 12 4z"/></svg>카톡 공유</button>
-    <button type="button" id="shInstall"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M8 10.500l4 4 4-4M5 19h14"/></svg>홈 설치</button>
-  </div>
   <div class="h-wrap">
-    <div class="h-head"><h1 id="dTitle">뉴 라파네일정표</h1><p id="dToday"></p></div>
+    <div class="h-head"><h1 id="dTitle">할 일</h1><p id="dToday"></p></div>
     <button type="button" class="me" id="me" data-k="me"></button>
     <ol class="days" id="days"></ol>
     <div class="home" id="dMain"><div class="loading"><i></i>일정 목록을 불러오는 중입니다…</div></div>
@@ -1059,8 +1091,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bar);box
 </div>
 
 <div id="caView" hidden>
-  <header class="hero"><div class="hero-in"><div class="brand"><div><h1 id="caH" tabindex="-1">달력</h1><div class="info"><span>가족 일정, 아빠 일정, 매주 하는 일, 생일을 한곳에</span></div></div></div></div></header>
-  <div class="fw" id="caMain"><div class="loading"><i></i>불러오는 중입니다…</div></div>
+  <header class="hero"><div class="hero-in"><div class="brand"><div><h1 id="caH" tabindex="-1">뉴 라파네일정표</h1><div class="info"><span>하루가 쌓여 일주일이 되고, 한 주가 쌓여 한 달이 된다</span></div></div></div></div></header>
+  <div class="fw"><div id="caMain"><div class="loading"><i></i>불러오는 중입니다…</div></div><div class="sh-bar" id="shBar" aria-label="가족에게 알리기">
+    <div class="fs" role="group" aria-label="글씨 크기"><span>글씨</span><button type="button" data-fs="1" aria-label="보통 글씨">가</button><button type="button" data-fs="1.15" aria-label="큰 글씨">가</button><button type="button" data-fs="1.3" aria-label="아주 큰 글씨">가</button></div>
+<button type="button" id="shCopy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>주소 복사</button>
+    <button type="button" id="shKakao" class="kt"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4C6.900 4 3 7.200 3 11.100c0 2.500 1.700 4.700 4.200 5.900l-.8 3.200 3.700-2.300c.6.100 1.300.2 1.900.2 5.100 0 9-3.200 9-7S17.100 4 12 4z"/></svg>카톡 공유</button>
+    <button type="button" id="shInstall"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M8 10.500l4 4 4-4M5 19h14"/></svg>홈 설치</button>
+  </div>
+<div id="caMore"></div></div>
 </div>
 <div id="dyView" hidden>
   <header class="hero"><div class="hero-in"><div class="brand"><div><h1 id="dyH" tabindex="-1">하루 일과</h1><div class="info"><span>한 사람씩 하루를 어떻게 보내는지</span></div></div></div></div></header>
@@ -1069,6 +1107,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bar);box
 <div id="noView" hidden>
   <header class="hero"><div class="hero-in"><div class="brand"><div><h1 id="noH" tabindex="-1">가족 기록</h1><div class="info"><span>학기, 방학, 영상, 일상, 여행</span></div></div></div></div></header>
   <div class="fw" id="noMain"><div class="loading"><i></i>불러오는 중입니다…</div></div>
+</div>
+<div id="stView" hidden>
+  <header class="hero"><div class="hero-in"><div class="brand"><div><h1 id="stH" tabindex="-1">쌓기</h1><div class="info"><span>하루가 쌓여 일주일이 되고, 한 주가 쌓여 한 달이 된다</span></div></div></div></div></header>
+  <div class="fw"><form class="st-f" id="stForm"><label for="stText" id="stDay">오늘의 한 줄</label><input id="stText" type="text" maxlength="300" autocomplete="off"><button type="submit" class="btn primary" id="stSave">쌓기</button></form><div id="stMain"><div class="loading"><i></i>불러오는 중입니다…</div></div></div>
 </div>
 
 <footer>
@@ -1814,18 +1856,18 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
     updateWho();
     $('#footOrg').textContent = S.settings.org || '';
     if (S.loaded) renderNav();
-    if (S.view === 'event') renderEvent(force); else if (S.view === 'files') renderFiles(); else if (S.view === 'past') renderPast(); else if (S.view === 'orders') renderOrders(); else if (S.view === 'people') renderPeople(); else if (S.view === 'cal') renderCal(); else if (S.view === 'day') renderDay(); else if (S.view === 'notes') renderNotes(); else renderDash(force);
+    if (S.view === 'event') renderEvent(force); else if (S.view === 'files') renderFiles(); else if (S.view === 'past') renderPast(); else if (S.view === 'orders') renderOrders(); else if (S.view === 'people') renderPeople(); else if (S.view === 'cal') renderCal(); else if (S.view === 'day') renderDay(); else if (S.view === 'notes') renderNotes(); else if (S.view === 'stack') renderStack(); else renderDash(force);
   }
 
   // 좁은 자리에서는 앞의 '2027년'을 빼고 짧게
   const shortName = n => String(n).replace(/^(제\s*[\d·~-]+\s*(회기|회|대)|\d{4}년)\s*(?=\S)/, '');
   function renderNav() {
     const need = pastEvents().filter(e => evItems(e.id).some(i => !i.done)).length;
-    const cur = S.view === 'event' ? (isOver(evById(S.ev)) ? PAST : '') : ADDR[S.view] || '';
+    const cur = S.view === 'event' ? (isOver(evById(S.ev)) ? PAST : TODO) : ADDR[S.view] || '';
     const mine = myOrders().filter(isOpen), newO = mine.filter(isNewO).length;
     const row = (id, name, sub) => '<button type="button" class="pill" data-go="' + esc(id) + '" data-k="rn-' + esc(id) + '"' + (cur === id ? ' aria-current="page"' : '') + '>' + name + (sub || '') + '</button>';
     const cnt = (n, need, l) => n ? '<small' + (need ? ' class="need" aria-label="' + l + ' ' + n + '개"' : '') + '>' + n + '</small>' : '';
-    paint($('#topNav'), row('', '할 일') + row(CAL, '달력') + row(DAY, '일과') + row(ORDERS, '부탁', cnt(newO || mine.length, newO, '새 부탁')) + row(FILES, '자료실', cnt(S.files.length)) + row(NOTE, '기록') + row(PAST, '지난 일정', cnt(need, 1, '확인 필요')) +
+    paint($('#topNav'), row('', '달력') + row(STACK, '쌓기') + row(TODO, '할 일') + row(DAY, '일과') + row(ORDERS, '부탁', cnt(newO || mine.length, newO, '새 부탁')) + row(FILES, '자료실', cnt(S.files.length)) + row(NOTE, '기록') + row(PAST, '지난 일정', cnt(need, 1, '확인 필요')) +
       row(PEOPLE, '가족') + '<button type="button" class="pill" data-k="rn-new" data-new>' + ICON.plus + '새 일정</button>');
     $('#topOrg').textContent = S.settings.org || '';
   }
@@ -1974,7 +2016,7 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
   function renderDash() {
     const st = S.settings;
     document.title = st.title || DEFAULT_SETTINGS.title;
-    $('#dTitle').textContent = st.title || DEFAULT_SETTINGS.title;
+    $('#dTitle').textContent = '할 일';
     if (!S.loaded) { $('#dToday').textContent = fmtDate(ymd(today0()), true); renderMe(null, null); return; }
     const now = nowEvents(), ev = now[0], d = ev && dday(ev.date);
     $('#dToday').textContent = fmtDate(ymd(today0()), true) + (d && d.n > 0 ? ' · 일정까지 ' + d.n + '일' : d && d.n === 0 ? ' · 오늘 일정' : '');
@@ -2057,11 +2099,11 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
   function renderEvent(force) {
     const ev = evById(S.ev);
     if (!ev) {
-      if (S.loaded) { toast('이 일정을 찾을 수 없어 대시보드로 돌아왔습니다.'); go('dash', '', 'replace'); }
+      if (S.loaded) { toast('이 일정을 찾을 수 없어 할 일로 돌아왔습니다.'); go('dash', '', 'replace'); }
       return;
     }
     document.title = ev.name;
-    $('#backT').textContent = isOver(ev) ? '지난 일정' : '홈';
+    $('#backT').textContent = isOver(ev) ? '지난 일정' : evFrom === 'cal' ? '달력' : '할 일';
     $('#org').textContent = S.settings.org || '';
     $('#title').textContent = ev.name;
     $('#archBadge').hidden = ev.status !== '보관';
@@ -2177,8 +2219,8 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
   function saveFilter() { store.set('fam-filter', S.filter); }
 
   /* ═════════ 자료실 ═════════ */
-  const FILES = '_files', PAST = '_past', ORDERS = '_orders', PEOPLE = '_people', CAL = '_cal', DAY = '_day', NOTE = '_notes';
-  const ADDR = { files: FILES, past: PAST, orders: ORDERS, people: PEOPLE, cal: CAL, day: DAY, notes: NOTE };
+  const FILES = '_files', PAST = '_past', ORDERS = '_orders', PEOPLE = '_people', TODO = '_todo', DAY = '_day', NOTE = '_notes', STACK = '_stack';
+  const ADDR = { files: FILES, past: PAST, orders: ORDERS, people: PEOPLE, dash: TODO, day: DAY, notes: NOTE, stack: STACK };
   const viewOf = id => Object.keys(ADDR).find(k => ADDR[k] === id) || '';
   const KINDS = ['사진', '가정통신문', '시간표', '연주·레슨', '여행', '기타'];
   const extOf = n => (/\.([A-Za-z0-9]+)$/.exec(n) || ['', ''])[1].toLowerCase();
@@ -2219,10 +2261,11 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
   }
 
   /* ═════════ 화면 옮기기 (대시보드 ↔ 일정·자료실) ═════════ */
-  let dashScroll = 0;
+  let dashScroll = 0, evFrom = 'cal';
   function go(view, id, how) {
     if (S.view === 'dash' && view !== 'dash') dashScroll = window.scrollY;
     const same = S.view === view && S.ev === (id || '');
+    if (view === 'event' && S.view !== 'event') evFrom = S.view === 'dash' ? 'dash' : 'cal';
     if (!same) freshCb = null;
     const prevEv = S.ev, prevView = S.view, q = ADDR[view] || (view === 'event' ? (id || '') : '');
     S.view = view; S.ev = view === 'event' ? (id || '') : '';
@@ -2240,7 +2283,7 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
     $('#fiView').hidden = view !== 'files';
     $('#paView').hidden = view !== 'past';
     $('#odView').hidden = view !== 'orders';
-    $('#peView').hidden = view !== 'people'; $('#caView').hidden = view !== 'cal'; $('#dyView').hidden = view !== 'day'; $('#noView').hidden = view !== 'notes';
+    $('#peView').hidden = view !== 'people'; $('#caView').hidden = view !== 'cal'; $('#dyView').hidden = view !== 'day'; $('#noView').hidden = view !== 'notes'; $('#stView').hidden = view !== 'stack';
     if (!same) { lastMain = ''; main.__h = ''; }
     render(true);
     setTbh();
@@ -2248,13 +2291,13 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
       window.scrollTo(0, view === 'dash' ? dashScroll : 0);
       // 키보드로 쓰는 분을 위해 초점을 옮깁니다(대시보드로 오면 보던 카드, 일정으로 가면 ← 대시보드)
       const seen = keys => { for (const k of keys) { const el = document.querySelector('[data-k="' + cssq(k) + '"]'); if (el && el.offsetParent !== null) return el; } return null; };
-      const f = view === 'event' ? $('#backBtn') : view === 'files' ? $('#fiH') : view === 'past' ? (prevEv && seen(['er-' + prevEv])) || $('#paH') : view === 'orders' ? $('#odH') : view === 'people' ? $('#peH') : view === 'cal' ? $('#caH') : view === 'day' ? $('#dyH') : view === 'notes' ? $('#noH')
+      const f = view === 'event' ? $('#backBtn') : view === 'files' ? $('#fiH') : view === 'past' ? (prevEv && seen(['er-' + prevEv])) || $('#paH') : view === 'orders' ? $('#odH') : view === 'people' ? $('#peH') : view === 'cal' ? $('#caH') : view === 'day' ? $('#dyH') : view === 'notes' ? $('#noH') : view === 'stack' ? $('#stH')
         : seen(prevEv ? ['top-' + prevEv, 'all-' + prevEv, 'er-' + prevEv] : ['rn-']);
       if (f && how !== 'none') f.focus({ preventScroll: true });
     }
   }
   function hashEv() { const m = /^#e=(.+)$/.exec(location.hash || ''); return m ? decodeURIComponent(m[1]) : ''; }
-  function routeTo(id) { if (viewOf(id)) go(viewOf(id), '', 'none'); else if (id) go('event', id, 'none'); else go('dash', '', 'none'); }
+  function routeTo(id) { if (id === '_cal') id = ''; if (viewOf(id)) go(viewOf(id), '', 'none'); else if (id) go('event', id, 'none'); else go('cal', '', 'none'); }
   if (HIST) {
     HIST.setChangeHandler(e => routeTo((e && e.location && e.location.parameter && e.location.parameter.e) || ''));
   } else if (!ART) {
@@ -2374,7 +2417,7 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
 
   // 저장 안 한 내용이 있으면 한 번 더 눌러야 닫힌다
   let sureAt = 0;
-  function sure(msg) { if (Date.now() - sureAt < 5000) { sureAt = 0; return true; } sureAt = Date.now(); toast(String(msg).trim() + ' 한 번 더 누르면 닫습니다.'); return false; }
+  function sure(msg, plain) { if (Date.now() - sureAt < 5000) { sureAt = 0; return true; } sureAt = Date.now(); toast(String(msg).trim() + (plain ? '' : ' 한 번 더 누르면 닫습니다.')); return false; }
 
   /* ═════════ 창(모달) 공통: 바깥 클릭·Esc·× 로 닫기, 초점 가두기·돌려주기 ═════════ */
   const stack = [];
@@ -2473,7 +2516,7 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
   }
   function goNotice(url) {
     while (stack.length) closeModal(stack[stack.length - 1].bd);
-    if (viewOf(url)) go(viewOf(url), '', 'push'); else if (url && evById(url)) go('event', url, 'push'); else go('dash', '', 'push');
+    if (viewOf(url)) go(viewOf(url), '', 'push'); else if (url && evById(url)) go('event', url, 'push'); else go('cal', '', 'push');
   }
   function openBell() {
     if (stack.some(s => s.bd === bellBd)) return;
@@ -3158,8 +3201,8 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
     fetch(window.FAM_DAD, { cache: 'no-store' }).then(r => r.json()).then(j => { DAD = j.events || []; if (S.loaded) render(); }).catch(() => {});
   }
   /** from~to(YYYY-MM-DD) 사이 날짜별 일정 */
-  function calEvents(from, to) {
-    const out = {}, add = (k, e) => { if (k < from || k > to || (C.who && e.who !== C.who && e.who !== '가족' && !e.hol)) return; (out[k] = out[k] || []).push(e); };
+  function calEvents(from, to, everyone) {
+    const out = {}, add = (k, e) => { if (k < from || k > to || (!everyone && C.who && e.who !== C.who && e.who !== '가족' && !e.hol)) return; (out[k] = out[k] || []).push(e); };
     (S.settings.holidays || []).forEach(h => add(h[0], { hol: 1, who: '', text: h[1], o: 0 }));
     const y0 = +from.slice(0, 4), y1 = +to.slice(0, 4), yearly = (iso, who, text) => { const d = parseDay(iso); if (!d) return; for (let y = y0; y <= y1; y++) if (y >= d.getFullYear()) add(y + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), { who, text: typeof text === 'function' ? text(y - d.getFullYear()) : text, o: 1 }); };
     S.people.forEach(p => { if (p.birth) yearly(p.birth, p.post, p.post + ' 생일'); });
@@ -3176,23 +3219,40 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
     return out;
   }
   function renderCal() {
-    document.title = '달력 · ' + (S.settings.title || DEFAULT_SETTINGS.title);
+    document.title = S.settings.title || DEFAULT_SETTINGS.title;
     if (!S.loaded) return;
-    const first = new Date(C.y, C.m, 1), a = new Date(C.y, C.m, 1 - first.getDay()), last = new Date(C.y, C.m + 1, 0), z = new Date(C.y, C.m + 1, 6 - last.getDay());
+    const first = new Date(C.y, C.m, 1), a = new Date(C.y, C.m, 1 - (first.getDay() + 6) % 7), last = new Date(C.y, C.m + 1, 0), z = new Date(C.y, C.m + 1, (7 - last.getDay()) % 7), lim = window.innerWidth <= 640 ? 2 : 3, lined = {};
+    S.extras.filter(isLine).forEach(x => { if (!C.who || x.who === C.who) lined[x.when] = 1; });
     const ev = calEvents(ymd(a), ymd(z)), now = ymd(today0());
     let h = '<div class="cal-g"><section class="cal"><div class="cal-h"><h2>' + C.y + '년 ' + (C.m + 1) + '월</h2><button type="button" class="hnav" data-cm="-1" data-k="cm-p" aria-label="이전 달">‹</button><button type="button" class="hnav" data-cm="0" data-k="cm-t">오늘</button><button type="button" class="hnav" data-cm="1" data-k="cm-n" aria-label="다음 달">›</button></div>' +
-      '<div class="cal-w" role="group" aria-label="누구 일정을 볼지 고르기">' + ['', '아빠', '엄마', '준형', '진아'].map(w => '<button type="button" data-cw="' + w + '" data-k="cw-' + w + '" class="' + (w ? whoCls(w) : 'w-all') + '" aria-pressed="' + (C.who === w) + '">' + (w || '모두') + '</button>').join('') + '</div><div class="cal-d">' + '일월화수목금토'.split('').map(x => '<span class="dw">' + x + '</span>').join('');
+      '<div class="cal-w" role="group" aria-label="누구 일정을 볼지 고르기">' + ['', '아빠', '엄마', '준형', '진아'].map(w => '<button type="button" data-cw="' + w + '" data-k="cw-' + w + '" class="' + (w ? whoCls(w) : 'w-all') + '" aria-pressed="' + (C.who === w) + '">' + (w || '모두') + '</button>').join('') + '</div><div class="cal-d">' + '월화수목금토일'.split('').map(x => '<span class="dw">' + x + '</span>').join('');
     for (const d = new Date(a); d <= z; d.setDate(d.getDate() + 1)) {
       const k = ymd(d), l = ev[k] || [], hol = l.some(e => e.hol);
-      h += '<button type="button" class="cd' + (d.getMonth() !== C.m ? ' out' : '') + (k === now ? ' today' : '') + (d.getDay() === 0 || hol ? ' sun' : d.getDay() === 6 ? ' sat' : '') + '" data-d="' + k + '" data-k="cd-' + k + '" aria-pressed="' + (k === C.sel) + '" aria-label="' + esc(fmtDate(k) + (l.length ? ' 일정 ' + l.length + '개' : '')) + '"><b>' + d.getDate() + '</b>' +
-        l.slice(0, 3).map(e => '<span class="ce ' + (e.hol ? 'w-hol' : whoCls(e.who)) + '">' + esc(e.text) + '</span>').join('') + (l.length > 3 ? '<small>+' + (l.length - 3) + '</small>' : '') + '</button>';
+      h += '<button type="button" class="cd' + (d.getMonth() !== C.m ? ' out' : '') + (k === now ? ' today' : '') + (d.getDay() === 0 || hol ? ' sun' : d.getDay() === 6 ? ' sat' : '') + '" data-d="' + k + '" data-k="cd-' + k + '" aria-pressed="' + (k === C.sel) + '" aria-label="' + esc(fmtDate(k) + (l.length ? ' 일정 ' + l.length + '개' : '')) + '"><b>' + d.getDate() + (lined[k] ? '<i class="bkm"></i>' : '') + '</b>' +
+        l.slice(0, lim).map(e => '<span class="ce ' + (e.hol ? 'w-hol' : whoCls(e.who)) + '">' + esc(e.text) + '</span>').join('') + (l.length > lim ? '<small>+' + (l.length - lim) + '</small>' : '') + '</button>';
     }
     const sl = calEvents(C.sel, C.sel)[C.sel] || [];
-    h += '</div></section><div class="cal-s"><section class="panel"><div class="pn-h"><h2>' + fmtDate(C.sel) + '</h2><button type="button" class="linkish" data-newon="' + C.sel + '" data-k="newon">+ 일정 추가</button></div>' +
-      (sl.length ? '<ul class="xl">' + sl.map(e => '<li>' + (e.hol ? '<span class="who w-hol">공휴일</span>' : whoTag(e.who)) + (e.ev || e.item ? '<button type="button" class="xt" data-' + (e.ev ? 'ev="' + esc(e.ev) : 'it="' + esc(e.item)) + '" data-k="ce-' + esc(e.ev || e.item) + '">' : '<span class="xt">') + '<b>' + esc(e.text) + '</b><small>' + esc([fmtTime(e.time), e.when, e.place, e.wk ? '매주' : '', e.item ? '할 일 마감' : '', e.dad ? '라파일정표' : ''].filter(Boolean).join(' · ')) + '</small>' + (e.ev || e.item ? '</button>' : '</span>') + '</li>').join('') + '</ul>' : '<p class="none">이날은 일정이 없습니다.</p>') + '</section>' +
-      '<section class="panel"><div class="pn-h"><h2>매주 하는 일</h2><button type="button" class="linkish" data-x="week" data-k="x-week">+ 추가</button></div>' + xList(S.extras.filter(x => x.key === 'week').sort((p, q) => (DOW7.indexOf(p.sub) + 6) % 7 - (DOW7.indexOf(q.sub) + 6) % 7), '매주 정해진 일정을 넣으면 달력에 함께 나옵니다.') + '</section>' +
-      (API && store.get('fam-code', '') ? '<section class="panel"><div class="pn-h"><h2>휴대폰 달력에서 보기</h2><button type="button" class="linkish" id="icsCopy" data-k="ics">구독 주소 복사</button></div><p class="none">구글 캘린더의 ‘URL로 추가’나 아이폰의 ‘구독 캘린더 추가’에 붙여넣으세요. 주소에 가족 암호가 들어 있으니 가족끼리만 쓰세요.</p></section>' : '') + '</div></div>';
+    h += '</div><p class="hint"><span class="ce w-all">진한 색</span> 가족이 함께하는 일정 <i class="bkm"></i> 하루 한 줄을 쌓은 날</p></section><div class="cal-s"><section class="panel"><div class="pn-h"><h2>' + fmtDate(C.sel) + '</h2><button type="button" class="linkish" data-newon="' + C.sel + '" data-k="newon">+ 일정 추가</button></div>' +
+      (sl.length ? '<ul class="xl">' + sl.map(e => '<li>' + (e.hol ? '<span class="who w-hol">공휴일</span>' : whoTag(e.who)) + (e.ev || e.item ? '<button type="button" class="xt" data-' + (e.ev ? 'ev="' + esc(e.ev) : 'it="' + esc(e.item)) + '" data-k="ce-' + esc(e.ev || e.item) + '">' : '<span class="xt">') + '<b>' + esc(e.text) + '</b><small>' + esc([fmtTime(e.time), e.when, e.place, e.wk ? '매주' : '', e.item ? '할 일 마감' : '', e.dad ? '라파일정표' : ''].filter(Boolean).join(' · ')) + '</small>' + (e.ev || e.item ? '</button>' : '</span>') + '</li>').join('') + '</ul>' : '<p class="none">이날은 일정이 없습니다.</p>') + dayLines(C.sel) + '</section></div></div>';
     paint($('#caMain'), h);
+    h = nextHtml() + '<div class="no-g"><section class="panel"><div class="pn-h"><h2>매주 하는 일</h2><button type="button" class="linkish" data-x="week" data-k="x-week">+ 추가</button></div>' + xList(S.extras.filter(x => x.key === 'week').sort((p, q) => (DOW7.indexOf(p.sub) + 6) % 7 - (DOW7.indexOf(q.sub) + 6) % 7), '매주 정해진 일정을 넣으면 달력에 함께 나옵니다.') + '</section>' +
+      (API && store.get('fam-code', '') ? '<section class="panel"><div class="pn-h"><h2>휴대폰 달력에서 보기</h2><button type="button" class="linkish" id="icsCopy" data-k="ics">구독 주소 복사</button></div><p class="none">구글 캘린더의 ‘URL로 추가’나 아이폰의 ‘구독 캘린더 추가’에 붙여넣으세요. 주소에 가족 암호가 들어 있으니 가족끼리만 쓰세요.</p></section>' : '') + '</div>';
+    paint($('#caMore'), h);
+  }
+  /** 고른 날의 하루 한 줄: 쌓기 화면으로 이어진다 */
+  function dayLines(k) {
+    const l = S.extras.filter(x => isLine(x) && x.when === k && (!C.who || x.who === C.who)).sort((a, b) => POSTS.indexOf(a.who) - POSTS.indexOf(b.who));
+    return '<div class="d-ln"><h3>하루 한 줄</h3>' + l.map(x => '<p class="ln">' + whoTag(x.who) + '<span>' + esc(x.text) + '</span></p>').join('') +
+      (k <= ymd(today0()) ? '<button type="button" class="btn ghost" data-line="' + k + '" data-k="line">' + (l.length ? '쌓기로 가기' : '한 줄 쌓기') + '</button>' : '<p class="none">이날이 오면 적을 수 있습니다.</p>') + '</div>';
+  }
+  /** 두 주 안의 일정을 가족 함께와 네 사람으로 나누어 보인다 */
+  function nextHtml() {
+    const t = ymd(today0()), z = today0(); z.setDate(z.getDate() + 13);
+    const ev = calEvents(t, ymd(z), true), g = { '가족': [], '아빠': [], '엄마': [], '준형': [], '진아': [] }, seen = {};
+    Object.keys(ev).sort().forEach(k => ev[k].forEach(e => { if (e.hol || !g[e.who]) return; if (e.wk) { const w = e.who + e.text; if (seen[w]) return; seen[w] = 1; } g[e.who].push([k, e]); }));
+    const day = k => { const n = Math.round((parseDay(k) - today0()) / 864e5), d = parseDay(k); return n === 0 ? '오늘' : n === 1 ? '내일' : (d.getMonth() + 1) + '/' + d.getDate() + '(' + DAYS[d.getDay()] + ')'; };
+    return '<h2 class="nx-h">앞으로 두 주</h2><div class="nxt">' + Object.keys(g).map(w => '<section class="panel ' + whoCls(w) + '"><div class="pn-h"><h2>' + (w === '가족' ? '가족 함께' : w) + '</h2><button type="button" class="linkish" data-newon="' + t + '" data-nw="' + w + '" data-k="nw-' + w + '" aria-label="' + w + ' 일정 추가">+ 추가</button></div>' +
+      (g[w].length ? '<ul class="nx-l">' + g[w].slice(0, 5).map(x => { const e = x[1], link = e.ev || e.item, s = [fmtTime(e.time), e.when, e.item ? '할 일' : ''].filter(Boolean).join(' · '); return '<li>' + (link ? '<button type="button" class="xt" data-' + (e.ev ? 'ev' : 'it') + '="' + esc(link) + '" data-k="nx-' + esc(link) + '">' : '<span class="xt">') + '<small>' + esc(day(x[0]) + (s ? ' · ' + s : '')) + '</small><b>' + esc(e.text) + '</b>' + (link ? '</button>' : '</span>') + '</li>'; }).join('') + '</ul>' + (g[w].length > 5 ? '<p class="none">그 밖에 ' + (g[w].length - 5) + '개가 달력에 있습니다.</p>' : '') : '<p class="none">아직 없습니다.</p>') + '</section>').join('') + '</div>';
   }
   const xList = (l, none) => l.length ? '<ul class="xl">' + l.map(x => '<li>' + whoTag(x.who) + '<button type="button" class="xt" data-xid="' + esc(x.id) + '" data-k="xx-' + esc(x.id) + '" aria-label="' + esc(x.text) + ' 고치기"><b>' + esc(x.text) + '</b><small>' + esc([x.sub, x.when].filter(Boolean).join(' · ')) + '</small></button>' + (/^https:\/\//.test(x.text) ? '<a class="linkish" href="' + esc(x.text) + '" target="_blank" rel="noopener">열기</a>' : '') + '</li>').join('') + '</ul>' : '<p class="none">' + none + '</p>';
 
@@ -3226,7 +3286,7 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
   function renderNotes() {
     document.title = '가족 기록 · ' + (S.settings.title || DEFAULT_SETTINGS.title);
     if (!S.loaded) return;
-    paint($('#noMain'), oldHtml() + '<div class="no-g">' + NOTES.map(c => '<section class="panel"><div class="pn-h"><h2>' + c[1] + '</h2><button type="button" class="linkish" data-x="' + c[0] + '" data-k="x-' + c[0] + '">+ 추가</button></div>' + xList(S.extras.filter(x => x.key === c[0]).sort((a, b) => String(a.sub + a.when).localeCompare(b.sub + b.when, 'ko', { numeric: true })), c[2] + '. ‘추가’를 눌러 넣어 주세요.') + '</section>').join('') + '</div>');
+    paint($('#noMain'), oldHtml() + '<div class="no-g">' + NOTES.map(c => '<section class="panel"><div class="pn-h"><h2>' + c[1] + '</h2><button type="button" class="linkish" data-x="' + c[0] + '" data-k="x-' + c[0] + '">+ 추가</button></div>' + xList(S.extras.filter(x => x.key === c[0] && x.sub !== '하루 한 줄').sort((a, b) => String(a.sub + a.when).localeCompare(b.sub + b.when, 'ko', { numeric: true })), c[2] + '. ‘추가’를 눌러 넣어 주세요.') + '</section>').join('') + '</div>');
   }
 
   /* 추가·고치기 창 (일과·매주·기록 공통) */
@@ -3286,12 +3346,15 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
     });
   }
 
-  $('#caMain').addEventListener('click', e => {
-    let b = e.target.closest('[data-cm]');
+  $('#caView').addEventListener('click', e => {
+    if (e.target.closest('#retry')) return load();
+    let b = e.target.closest('[data-line]');
+    if (b) { K.day = b.dataset.line === ymd(today0()) ? '' : b.dataset.line; go('stack', '', 'push'); return drawLine(true); }
+    b = e.target.closest('[data-cm]');
     if (b) { const n = +b.dataset.cm, t = today0(), d = n ? new Date(C.y, C.m + n, 1) : t; C.y = d.getFullYear(); C.m = d.getMonth(); C.sel = ymd(d.getFullYear() === t.getFullYear() && d.getMonth() === t.getMonth() ? t : d); return render(); }
     if ((b = e.target.closest('[data-cw]'))) { C.who = b.dataset.cw; return render(); }
     if ((b = e.target.closest('[data-d]'))) { C.sel = b.dataset.d; const d = parseDay(C.sel); C.y = d.getFullYear(); C.m = d.getMonth(); return render(); }
-    if ((b = e.target.closest('[data-newon]'))) return openEvent(null, { date: b.dataset.newon, who: C.who });
+    if ((b = e.target.closest('[data-newon]'))) return openEvent(null, { date: b.dataset.newon, who: b.dataset.nw || C.who });
     if ((b = e.target.closest('[data-ev]'))) { S.filter = { st: 'all', owner: '' }; saveFilter(); return go('event', b.dataset.ev, 'push'); }
     if ((b = e.target.closest('[data-it]'))) { const it = byId(b.dataset.it); if (it) { S.filter = { st: 'all', owner: '' }; saveFilter(); go('event', it.event, 'push'); showItem(it); } return; }
     if (e.target.closest('#icsCopy')) return copyText(API + '?ics=' + encodeURIComponent(store.get('fam-code', ''))).then(() => toast('구독 주소를 복사했습니다.'), err => toast(errMsg(err)));
@@ -3305,6 +3368,88 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
   $('#noMain').addEventListener('click', xClick);
   $('#dyMain').addEventListener('click', e => { const b = e.target.closest('[data-dt]'); if (b) { dTab = b.dataset.dt; store.set('fam-dtab', dTab); return render(); } xClick(e); });
   $('#dyMain').addEventListener('change', e => { const c = e.target.closest('[data-dc]'); if (!c) return; const d = store.get(doneKey(), {}); if (c.checked) d[c.dataset.dc] = 1; else delete d[c.dataset.dc]; store.set(doneKey(), d); render(); });
+  /* ═════════ 쌓기: 하루 한 줄이 벽돌 한 장. 일곱 장이 한 주, 네다섯 줄이 한 달 ═════════
+     한 줄은 가족 일상(life)에 날짜와 함께 저장한다. 한 사람이 하루에 하나. */
+  const K = { day: '', who: '' }, LINE = '하루 한 줄', LCODE = { '아빠': 'dad', '엄마': 'mom', '준형': 'jun', '진아': 'jina' };
+  const isLine = x => x.key === 'life' && x.sub === LINE;
+  const kToday = () => ymd(today0()), kDay = () => K.day || kToday();
+  const plus = (iso, n) => { const d = parseDay(iso); d.setDate(d.getDate() + n); return ymd(d); };
+  const monOf = iso => plus(iso, -((parseDay(iso).getDay() + 6) % 7));
+  const span = m => { const a = parseDay(m), z = parseDay(plus(m, 6)); return (a.getMonth() + 1) + '월 ' + a.getDate() + '일~' + (z.getMonth() !== a.getMonth() ? (z.getMonth() + 1) + '월 ' : '') + z.getDate() + '일'; };
+  const lineId = (iso, post) => 'line-' + iso + '-' + LCODE[post];
+  const mineLine = () => S.me ? S.extras.find(x => x.id === lineId(kDay(), S.me.post)) : null;
+  /** 날짜별로 모은 것: 한 줄, 마친 일, 그날의 일정 */
+  function stackDays() {
+    const out = {}, at = k => out[k] = out[k] || { lines: [], done: [], evs: [] }, ok = w => !K.who || w === K.who, now = kToday();
+    S.extras.filter(isLine).forEach(x => { if (ok(x.who)) at(x.when).lines.push(x); });
+    S.items.forEach(i => { if (i.done && i.doneAt && ok(splitPost(i.doneBy).post)) at(ymd(new Date(i.doneAt))).done.push(i); });
+    S.events.forEach(e => { const d = parseDay(e.date), k = d && ymd(d); if (k && k <= now && (!K.who || !e.who || e.who === '가족' || e.who === K.who)) at(k).evs.push(e); });
+    Object.keys(out).forEach(k => out[k].lines.sort((a, b) => POSTS.indexOf(a.who) - POSTS.indexOf(b.who)));
+    return out;
+  }
+  function renderStack() {
+    document.title = '쌓기 · ' + (S.settings.title || DEFAULT_SETTINGS.title);
+    if (!S.loaded) return;
+    const all = stackDays(), sel = kDay(), now = kToday(), d0 = parseDay(sel), y = d0.getFullYear(), m = d0.getMonth(), selW = monOf(sel), weeks = [];
+    for (let w = monOf(ymd(new Date(y, m, 1))), end = ymd(new Date(y, m + 1, 0)); w <= end; w = plus(w, 7)) weeks.push(w);
+    const inM = k => parseDay(k).getMonth() === m, days7 = w => [0, 1, 2, 3, 4, 5, 6].map(n => plus(w, n));
+    // 담
+    let h = '<section class="panel wall"><div class="cal-h"><h2>' + y + '년 ' + (m + 1) + '월</h2><button type="button" class="hnav" data-sm="-1" data-k="sm-p" aria-label="이전 달">‹</button><button type="button" class="hnav" data-sm="0" data-k="sm-t">오늘</button><button type="button" class="hnav" data-sm="1" data-k="sm-n" aria-label="다음 달">›</button></div>' +
+      '<div class="cal-w" role="group" aria-label="누구 것을 볼지 고르기">' + [''].concat(POSTS).map(p => '<button type="button" data-sw="' + p + '" data-k="sw-' + p + '" class="' + (p ? whoCls(p) : 'w-all') + '" aria-pressed="' + (K.who === p) + '">' + (p || '모두') + '</button>').join('') + '</div><div class="bricks">';
+    weeks.slice().reverse().forEach(w => {
+      h += '<div class="bk-r' + (w === selW ? ' on' : '') + '">' + days7(w).map(k => {
+        const l = all[k] ? all[k].lines : [];
+        return '<button type="button" class="bk' + (l.length ? ' full' : '') + (k === now ? ' today' : '') + (inM(k) ? '' : ' out') + '" data-sd="' + k + '" data-k="sd-' + k + '" aria-pressed="' + (k === sel) + '" aria-label="' + esc(fmtDate(k) + (l.length ? ' 한 줄 있음' : '')) + '"><b>' + parseDay(k).getDate() + '</b>' + (l.length ? '<span>' + esc(l[0].text) + '</span>' : '') + '</button>';
+      }).join('') + '</div>';
+    });
+    h += '<div class="bk-d" aria-hidden="true">' + '월화수목금토일'.split('').map(x => '<span>' + x + '</span>').join('') + '</div></div><p class="hint">맨 아래 줄이 첫 주이고, 한 주가 지날 때마다 위로 쌓입니다. 비워 둔 날은 그대로 두어도 됩니다.</p></section>';
+    // 한 주
+    const wk = days7(selW).filter(k => all[k]), row = k => {
+      const a = all[k];
+      return '<li><h3>' + esc(fmtDate(k)) + '</h3>' + a.lines.map(x => '<p class="ln">' + whoTag(x.who) + '<span>' + esc(x.text) + '</span></p>').join('') +
+        (a.done.length ? '<p class="sm"><b>마친 일</b> ' + a.done.map(i => esc(i.task)).join(', ') + '</p>' : '') + (a.evs.length ? '<p class="sm"><b>일정</b> ' + a.evs.map(e => esc(e.name)).join(', ') + '</p>' : '') + '</li>';
+    };
+    h += '<div class="st-two"><section class="panel"><div class="pn-h"><h2>한 주 · ' + span(selW) + '</h2></div>' + (wk.length ? '<ul class="st-w">' + wk.map(row).join('') + '</ul>' : '<p class="none">하루 한 줄을 적으면 이 주의 이야기가 저절로 모입니다.</p>') + '</section>';
+    // 한 달
+    const mon = weeks.map(w => ({ w, l: [].concat.apply([], days7(w).filter(k => inM(k) && all[k]).map(k => all[k].lines)) })).filter(x => x.l.length);
+    h += '<section class="panel"><div class="pn-h"><h2>한 달 · ' + (m + 1) + '월</h2></div>' + (mon.length ? '<ul class="st-m">' + mon.map(x => '<li><button type="button" class="xt" data-sd="' + (monOf(now) === x.w ? now : days7(x.w).find(inM)) + '" data-k="wk-' + x.w + '"><small>' + span(x.w) + '</small>' + x.l.map(o => '<span>' + esc(o.text) + '</span>').join('') + '</button></li>').join('') + '</ul>' : '<p class="none">한 주 한 주가 모이면 이 달의 이야기가 됩니다.</p>') + '</section></div>';
+    paint($('#stMain'), h);
+    drawLine();
+  }
+  /* 한 줄 적는 칸은 다시 그리지 않는다(적는 도중에 글이 지워지지 않게) */
+  const stF = $('#stForm'), stI = $('#stText');
+  let stKey = '', stWas = '', stBusy = false;
+  function drawLine(force) {
+    const k = kDay(), x = mineLine(), key = k + '|' + (S.me ? S.me.post : ''), was = x ? x.text : '', late = k > kToday();
+    $('#stDay').textContent = (k === kToday() ? '오늘 ' : '') + fmtDate(k) + (S.me ? ', ' + S.me.post + '의 한 줄' : '의 한 줄');
+    if (force || key !== stKey || stI.value === stWas) { if (stI.value !== was) stI.value = was; stWas = was; }
+    stKey = key; stI.disabled = late;
+    stI.placeholder = late ? '이날이 오면 적을 수 있습니다' : '한 일이나 배운 것, 기억하고 싶은 것';
+    $('#stSave').textContent = was ? '고치기' : '쌓기'; $('#stSave').disabled = late || stBusy;
+  }
+  stF.addEventListener('submit', e => {
+    e.preventDefault(); if (stBusy) return;
+    const text = stI.value.trim(), k = kDay();
+    withName(() => whenFresh(() => {
+      const old = S.extras.find(x => x.id === lineId(k, S.me.post));
+      if (!text && !old) { toast('한 줄을 적어 주세요.'); return stI.focus(); }
+      stBusy = true; $('#stSave').disabled = true;
+      const p = text ? write('saveExtra', [{ id: lineId(k, S.me.post), key: 'life', who: S.me.post, sub: LINE, when: k, from: '', text }, S.user]) : write('removeExtra', [old.id, true, S.user]);
+      p.then(() => { stBusy = false; stWas = stI.value = text; render(); drawLine(true); toast(!text ? '지웠습니다.' : old ? '고쳤습니다.' : '벽돌 한 장을 쌓았습니다.'); const b = text && $('#stMain [data-sd="' + k + '"]'); if (b && !old) { b.classList.add('drop'); setTimeout(() => b.classList.remove('drop'), 700); } },
+        err => { stBusy = false; drawLine(); toast('저장하지 못했습니다. ' + errMsg(err)); });
+    }));
+  });
+  $('#stMain').addEventListener('click', e => {
+    const mv = e.target.closest('[data-sm]'), w = e.target.closest('[data-sw]'), d = e.target.closest('[data-sd]');
+    let to = null;
+    if (mv) { const n = +mv.dataset.sm, c = parseDay(kDay()), f = new Date(c.getFullYear(), c.getMonth() + n, 1), t = today0(); to = !n || (f.getFullYear() === t.getFullYear() && f.getMonth() === t.getMonth()) ? '' : ymd(f); }
+    else if (d) to = d.dataset.sd === kToday() ? '' : d.dataset.sd;
+    else if (w) { K.who = w.dataset.sw; return render(); }
+    if (to === null) return;
+    if (stI.value !== stWas && (to || kToday()) !== kDay() && !sure('적은 한 줄을 아직 쌓지 않았습니다. 한 번 더 누르면 옮겨 갑니다.', 1)) return;
+    K.day = to; render(); drawLine(true);
+  });
+
   /* ═════════ 글씨 크기: 기기마다 기억한다. 처음에는 ‘큰 글씨’ ═════════ */
   function setSize(v) {
     if (['1', '1.15', '1.3'].indexOf(v) < 0) v = '1.15';
@@ -3367,12 +3512,12 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
     if (el) { el.scrollIntoView({ block: 'center' }); flash(it.id); }
   }
   $('#evLogo').src = $('#logo').src;
-  $('#topLogo').addEventListener('click', () => go('dash', '', 'push'));
+  $('#topLogo').addEventListener('click', () => go('cal', '', 'push'));
   $('#topNav').addEventListener('click', e => {
     const b = e.target.closest('.pill');
     if (!b) return;
     if (b.hasAttribute('data-new')) return openEvent(null);
-    go(viewOf(b.dataset.go) || 'dash', '', 'push');
+    go(viewOf(b.dataset.go) || 'cal', '', 'push');
   });
   $('#fiAdd').addEventListener('click', () => openFile(null));
   $('#evFileAdd').addEventListener('click', () => openFile(null, S.ev));
@@ -3380,7 +3525,7 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
   $('#evFiles').addEventListener('click', fileClick);
   $('#fiChips').addEventListener('click', e => { const b = e.target.closest('button[data-kind]'); if (!b) return; S.kind = b.dataset.kind; render(); const n = $('#fiChips [aria-pressed="true"]'); if (n) n.focus({ preventScroll: true }); });
 
-  $('#backBtn').addEventListener('click', () => go(isOver(evById(S.ev)) ? 'past' : 'dash', '', 'push'));
+  $('#backBtn').addEventListener('click', () => go(isOver(evById(S.ev)) ? 'past' : evFrom, '', 'push'));
   $('#evEditBtn').addEventListener('click', () => openEvent(S.ev));
 
   main.addEventListener('change', e => {
@@ -3478,7 +3623,7 @@ window.FAM_DAD = "../rapa-schedule/events.json"; // 아빠 일정(읽기만)
         setSync('err', '연결 실패');
         if (S.loaded) return toast('최신 내용을 불러오지 못했습니다 — ' + errMsg(err), '다시 시도', load);
         const msg = '<div class="fatal"><b>목록을 불러오지 못했습니다.</b><p>' + esc(errMsg(err)) + '</p><p><button type="button" class="linkish" id="retry">다시 시도</button></p></div>';
-        $('#dMain').innerHTML = msg; $('#dMain').__h = '';
+        $('#dMain').innerHTML = msg; $('#dMain').__h = ''; $('#caMain').innerHTML = msg; $('#caMain').__h = '';
         main.innerHTML = msg; lastMain = '';
       });
   }
