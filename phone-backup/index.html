@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e0457b">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="폰백업">
+<title>폰 백업 연도별 현황</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--panel:#f6f7f9;--ink:#141821;--ink2:#5a6170;--line:#e3e6eb;--me:#2563eb;--yumi:#e0457b;--jh:#16a34a;--ja:#f59e0b;--eld:#7c3aed;--red:#dc2626}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Noto Sans KR',system-ui,sans-serif;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(32px + env(safe-area-inset-bottom,0px));overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto}
+.top{border:2px solid var(--me);border-radius:14px;padding:12px 16px;margin:0 0 18px;background:var(--panel)}
+.top span{display:block;font-weight:700;color:var(--ink2);font-size:15px}
+.top b{display:block;font-size:17px;overflow-wrap:anywhere;margin:2px 0 8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts button{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.acts .kt{background:#fee500;border-color:#e6cf00;color:#191919}
+.acts .ins{background:var(--me);border-color:var(--me);color:#fff}
+h1{font-weight:900;font-size:clamp(30px,5vw,46px);line-height:1.1;margin:0 0 10px}
+h2{font-weight:900;font-size:clamp(22px,3.2vw,28px);margin:40px 0 6px}
+.lead{font-size:clamp(18px,2.4vw,22px);font-weight:700;margin:0 0 22px}
+.lead b{color:var(--me)}
+.sub{color:var(--ink2);margin:0 0 14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.tile span{display:block;font-weight:700;color:var(--ink2)}
+.tile strong{display:block;font-size:clamp(28px,4vw,38px);font-weight:900;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
+.tile small{display:block;margin-top:4px;color:var(--ink2);font-size:14px}
+.tile.warn{border:2px solid var(--red)}.tile.warn strong{color:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:8px 0 14px;font-weight:700}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.hatch{background:repeating-linear-gradient(45deg,var(--me) 0 4px,#fff 4px 8px)!important}
+.bars,.who{position:relative}
+.row{display:grid;grid-template-columns:3.2em minmax(0,1fr) 6.2em;align-items:center;gap:8px;margin:3px 0}
+.who .row{grid-template-columns:4.5em minmax(0,1fr) 7.5em}
+.row .y{font-weight:900;font-variant-numeric:tabular-nums}
+.row .t{font-weight:900;text-align:end;font-variant-numeric:tabular-nums}
+.track{display:flex;height:22px}
+.seg{height:100%;min-width:2px;cursor:pointer}.seg:hover{filter:brightness(.85)}
+.who .bar{height:26px;border-radius:4px}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px #0002;border-radius:8px;padding:8px 10px;font-size:15px;max-width:280px;z-index:5}
+.callout{border:2px solid var(--red);border-radius:14px;padding:16px 18px;margin:18px 0;background:#fdf0f0}
+.callout h3{margin:0 0 6px;font-size:20px;font-weight:900;color:var(--red)}
+.callout p{margin:4px 0}.callout code{font-size:15px;overflow-wrap:anywhere}
+.ctl{display:flex;gap:10px;align-items:center;margin:8px 0 10px;font-weight:700}
+.ctl select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{font-weight:900;white-space:nowrap}.n{text-align:end}
+td.p{font-size:14px;overflow-wrap:anywhere;min-width:14em}
+td.p button{margin-inline-start:6px;font-size:13px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer;min-height:32px}
+tr.dup td{background:#fde8e8}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.note{color:var(--ink2);font-size:15px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:700;z-index:70}
+#how{position:fixed;inset:0;background:#000a;display:none;z-index:60;align-items:flex-end;justify-content:center}
+#how.open{display:flex}
+#how .sheet{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
+#how h3{margin:0 0 12px;font-size:20px;text-align:center}
+#how .tab{display:flex;gap:6px;margin-bottom:12px}
+#how .tab button{flex:1;border:1px solid #cbd5df;background:#fff;border-radius:9px;padding:12px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+#how .tab button.on{background:var(--ink);color:#fff}
+#how ol{margin:0;padding-left:24px;font-size:17px;line-height:1.9}
+#how .close{margin-top:16px;width:100%;border:0;border-radius:11px;padding:13px;background:var(--ink);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+  <span>이 페이지 주소</span>
+  <b>https://dongjin0191.github.io/phone-backup/</b>
+  <div class="acts" id="acts"><button type="button" data-copy="1">주소 복사</button><button type="button" class="kt" data-share="1">공유</button><button type="button" class="ins" id="install">홈 화면 설치</button></div>
+</div>
+<h1>폰 백업 연도별 현황</h1>
+<p class="lead">모든 폰 백업을 합치면 <b id="tot-tb"></b>TB이고, 가장 많은 해는 <b id="top-y"></b>년(<b id="top-gb"></b>GB)입니다.</p>
+<div class="tiles">
+  <div class="tile"><span>전체 용량</span><strong id="k-gb"></strong><small>GB, 2009~2026년</small></div>
+  <div class="tile"><span>사진</span><strong id="k-ph"></strong><small>장</small></div>
+  <div class="tile"><span>영상</span><strong id="k-vi"></strong><small>개</small></div>
+  <div class="tile warn"><span>두 번 세었을 수 있는 양</span><strong id="k-dup"></strong><small>GB. 빼면 전체 <b id="k-net"></b>GB</small></div>
+</div>
+<h2>해마다 얼마나 찍었나</h2>
+<p class="sub">촬영일 기준, 누구 폰인지 색으로 나눴습니다. 막대를 누르거나 마우스를 대면 자세히 보입니다.</p>
+<div class="legend">
+  <span><i style="background:var(--me)"></i>제 폰</span><span><i style="background:var(--yumi)"></i>유미</span><span><i style="background:var(--jh)"></i>준형</span><span><i style="background:var(--ja)"></i>진아</span><span><i style="background:var(--eld)"></i>어른들</span><span><i class="hatch"></i>중복 의심</span>
+</div>
+<div class="bars" id="bars" role="img" aria-label="연도별 폰 백업 용량 막대그래프"></div>
+<div class="callout">
+  <h3>주의: 2023년이 두 번 들어 있을 수 있습니다</h3>
+  <p><code>I:\00.폰옮김\2024년폰백업</code> 폴더 안에 2023년에 찍은 사진 <b id="d-ph"></b>장, 영상 <b id="d-vi"></b>개, <b id="d-gb"></b>GB가 들어 있습니다.</p>
+  <p><code>2023년폰백업</code> 폴더에 이미 있는 파일과 같을 가능성이 커서 2023년 막대에 빗금으로 표시했습니다. 파일을 하나하나 비교한 것은 아니므로, 지우기 전에 확인이 필요합니다.</p>
+</div>
+<h2>누구 폰이 얼마나</h2>
+<div class="who" id="who" role="img" aria-label="사람별 폰 백업 용량"></div>
+<h2>연도·폴더별 전체 목록</h2>
+<div class="ctl"><label for="f-who">누구 폰</label><select id="f-who"><option value="">모두</option><option>제 폰</option><option>유미</option><option>준형</option><option>진아</option><option>어른들</option></select></div>
+<div class="scroll"><table><thead><tr><th>연도</th><th>누구</th><th>경로</th><th class="n">사진</th><th class="n">영상</th><th class="n">GB</th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2>폴더 전체 용량</h2>
+<p class="sub">폴더마다 들어 있는 전체 양입니다.</p>
+<div class="scroll"><table><thead><tr><th>누구</th><th>경로</th><th class="n">파일 수</th><th class="n">GB</th></tr></thead><tbody id="frows"></tbody></table></div>
+<p class="note">2025·2026년 제 폰 자료는 여러 하드(I, J, F, D)에 나뉘어 있어 서로 겹칠 수도 있습니다. 아직 확인하지 않았습니다. 이 화면은 보기만 하며 파일을 옮기거나 지우지 않습니다. 자료 기준일 2026-12-23.</p>
+</div>
+<div id="how" role="dialog" aria-label="홈 화면 설치"><div class="sheet"><h3>홈 화면(바탕화면)에 설치</h3>
+<div class="tab"><button type="button" data-os="pc">컴퓨터</button><button type="button" data-os="and">안드로이드</button><button type="button" data-os="ios">아이폰</button></div>
+<ol data-st="pc"><li><b>Chrome</b> 또는 <b>Edge</b> 주소창 오른쪽의 <b>설치 아이콘</b>(모니터에 ↓)을 누르기</li><li>안 보이면 오른쪽 위 메뉴 <b>⋮</b> → <b>앱</b> 또는 <b>저장 및 공유</b> → <b>이 사이트를 앱으로 설치</b></li></ol>
+<ol data-st="and" hidden><li><b>Chrome</b> 오른쪽 위 메뉴 <b>⋮</b> 누르기</li><li><b>홈 화면에 추가</b> 또는 <b>앱 설치</b> → <b>설치</b></li></ol>
+<ol data-st="ios" hidden><li><b>Safari</b> 아래 <b>공유 버튼</b> □↑ 누르기</li><li><b>홈 화면에 추가</b> → <b>추가</b></li></ol>
+<button type="button" class="close" id="howclose">확인</button></div></div>
+<script>
+
+(function(){
+var URL0='https://dongjin0191.github.io/phone-backup/';
+var Y=[["2009", "제 폰", "D:\\01.인생메인\\13.폰백업\\01.라파폰", 38, 17, 1.2, 0], ["2010", "제 폰", "D:\\01.인생메인\\13.폰백업\\01.라파폰", 168, 17, 3.4, 0], ["2011", "제 폰", "D:\\01.인생메인\\13.폰백업\\01.라파폰", 3781, 76, 3.8, 0], ["2011", "유미", "D:\\01.인생메인\\01.유미유미\\백유미폰백업", 151, 38, 0.7, 0], ["2012", "제 폰", "D:\\01.인생메인\\13.폰백업\\01.라파폰", 4678, 123, 18.5, 0], ["2012", "유미", "D:\\01.인생메인\\13.폰백업\\02.유미폰", 1386, 50, 7.5, 0], ["2012", "유미", "D:\\01.인생메인\\01.유미유미\\백유미폰백업", 361, 264, 3.2, 0], ["2013", "제 폰", "D:\\01.인생메인\\13.폰백업\\01.라파폰", 3596, 446, 39.1, 0], ["2013", "유미", "D:\\01.인생메인\\01.유미유미\\백유미폰백업", 447, 291, 22.2, 0], ["2013", "유미", "D:\\01.인생메인\\13.폰백업\\02.유미폰", 308, 101, 2.4, 0], ["2013", "어른들", "D:\\01.인생메인\\13.폰백업\\05.어른들폰", 409, 4, 0.5, 0], ["2014", "제 폰", "D:\\01.인생메인\\13.폰백업\\01.라파폰", 4163, 315, 25.8, 0], ["2014", "어른들", "D:\\01.인생메인\\13.폰백업\\05.어른들폰", 301, 8, 1.1, 0], ["2015", "제 폰", "D:\\01.인생메인\\13.폰백업\\01.라파폰", 6098, 675, 64.1, 0], ["2016", "제 폰", "D:\\01.인생메인\\13.폰백업\\01.라파폰", 6770, 674, 98.3, 0], ["2016", "제 폰", "I:\\00.폰옮김\\2024년폰백업", 0, 24, 33.1, 0], ["2016", "제 폰", "F:\\2025년9월~촬영", 0, 28, 20.2, 0], ["2016", "유미", "D:\\05.유미폰백업", 2184, 415, 19.7, 0], ["2016", "유미", "D:\\01.인생메인\\13.폰백업\\02.유미폰", 906, 253, 18.0, 0], ["2017", "제 폰", "D:\\01.인생메인\\13.폰백업\\01.라파폰", 6867, 748, 159.1, 0], ["2017", "유미", "D:\\01.인생메인\\13.폰백업\\02.유미폰", 1327, 292, 26.4, 0], ["2017", "유미", "D:\\05.유미폰백업", 2372, 159, 17.4, 0], ["2018", "제 폰", "D:\\01.인생메인\\13.폰백업\\01.라파폰", 10996, 1736, 261.6, 0], ["2018", "유미", "D:\\01.인생메인\\13.폰백업\\02.유미폰", 2649, 1664, 46.5, 0], ["2018", "유미", "D:\\05.유미폰백업", 370, 63, 4.5, 0], ["2018", "어른들", "D:\\01.인생메인\\13.폰백업\\05.어른들폰", 26, 0, 0.1, 0], ["2019", "제 폰", "D:\\01.인생메인\\13.폰백업\\01.라파폰", 14457, 4545, 385.8, 0], ["2019", "유미", "D:\\01.인생메인\\13.폰백업\\02.유미폰", 5875, 5040, 130.2, 0], ["2019", "유미", "D:\\05.유미폰백업", 911, 162, 4.6, 0], ["2019", "어른들", "D:\\01.인생메인\\13.폰백업\\05.어른들폰", 66, 0, 0.2, 0], ["2020", "제 폰", "D:\\01.인생메인\\13.폰백업\\01.라파폰", 9183, 2090, 142.0, 0], ["2020", "유미", "D:\\01.인생메인\\13.폰백업\\02.유미폰", 7605, 1025, 52.2, 0], ["2020", "어른들", "D:\\01.인생메인\\13.폰백업\\05.어른들폰", 22, 0, 0.1, 0], ["2021", "제 폰", "D:\\01.인생메인\\13.폰백업\\01.라파폰", 8189, 2916, 646.3, 0], ["2021", "유미", "D:\\01.인생메인\\13.폰백업\\02.유미폰", 2242, 637, 96.6, 0], ["2021", "유미", "D:\\05.유미폰백업", 16, 8, 0.3, 0], ["2021", "준형", "D:\\01.인생메인\\13.폰백업\\03.준형폰", 752, 1209, 76.5, 0], ["2021", "진아", "D:\\01.인생메인\\13.폰백업\\03.진아폰", 433, 859, 9.1, 0], ["2022", "제 폰", "D:\\01.인생메인\\13.폰백업\\01.라파폰", 9956, 4721, 1177.7, 0], ["2022", "제 폰", "I:\\00.폰옮김\\2023년폰백업", 9, 21, 32.2, 0], ["2022", "유미", "D:\\01.인생메인\\13.폰백업\\02.유미폰", 623, 241, 88.6, 0], ["2022", "유미", "D:\\05.유미폰백업", 6, 32, 9.3, 0], ["2022", "준형", "D:\\01.인생메인\\13.폰백업\\03.준형폰", 112, 468, 40.9, 0], ["2022", "진아", "D:\\01.인생메인\\13.폰백업\\03.진아폰", 155, 233, 7.3, 0], ["2023", "제 폰", "I:\\00.폰옮김\\2023년폰백업", 16146, 7101, 2045.7, 0], ["2023", "제 폰", "I:\\00.폰옮김\\2024년폰백업", 4818, 558, 78.3, 1], ["2023", "유미", "D:\\05.유미폰백업", 253, 756, 37.6, 0], ["2024", "제 폰", "I:\\00.폰옮김\\2024년폰백업", 23423, 9743, 2788.2, 0], ["2024", "제 폰", "I:\\00.폰옮김\\2025년폰백업", 1196, 130, 12.9, 0], ["2024", "제 폰", "J:\\00.202506이후", 37, 0, 0.0, 0], ["2024", "유미", "D:\\05.유미폰백업", 449, 1627, 106.0, 0], ["2024", "준형", "I:\\00.폰옮김\\준형구글포토", 2563, 397, 38.5, 0], ["2024", "진아", "I:\\00.폰옮김\\진아구글포토", 949, 260, 47.1, 0], ["2025", "제 폰", "J:\\00.202506이후", 14596, 3517, 610.0, 0], ["2025", "제 폰", "I:\\00.폰옮김\\2025년폰백업", 14897, 3011, 561.9, 0], ["2025", "제 폰", "F:\\2025년9월~촬영", 11387, 1104, 220.9, 0], ["2025", "유미", "D:\\05.유미폰백업", 1, 1184, 24.0, 0], ["2025", "준형", "F:\\26년3월가족백업\\준형백업", 1605, 193, 16.0, 0], ["2025", "준형", "I:\\00.폰옮김\\준형구글포토", 732, 51, 2.2, 0], ["2025", "진아", "F:\\26년3월가족백업\\진아백업", 1790, 271, 15.3, 0], ["2025", "진아", "I:\\00.폰옮김\\진아구글포토", 1515, 229, 14.3, 0], ["2026", "제 폰", "F:\\2025년9월~촬영", 27282, 3695, 673.7, 0], ["2026", "제 폰", "D:\\2026년9월27일~", 15811, 2310, 539.8, 0], ["2026", "유미", "D:\\05.유미폰백업", 5878, 432, 31.1, 0], ["2026", "준형", "F:\\26년3월가족백업\\준형백업", 1290, 116, 10.2, 0], ["2026", "준형", "D:\\01.인생메인\\13.폰백업\\03.준형폰", 271, 98, 7.9, 0], ["2026", "진아", "D:\\01.인생메인\\13.폰백업\\03.진아폰", 630, 175, 16.3, 0], ["2026", "진아", "F:\\26년3월가족백업\\진아백업", 725, 136, 3.0, 0]]; // [연도, 누구, 경로, 사진, 영상, GB, 중복의심]
+var F=[["제 폰", "D:\\01.인생메인\\13.폰백업\\01.라파폰", 112308, 3034.0], ["제 폰", "I:\\00.폰옮김\\2023년폰백업", 24130, 2078.9], ["제 폰", "I:\\00.폰옮김\\2024년폰백업", 41989, 2902.5], ["제 폰", "I:\\00.폰옮김\\2025년폰백업", 20091, 585.2], ["제 폰", "J:\\00.202506이후", 19235, 611.6], ["제 폰", "F:\\2025년9월~촬영", 45925, 929.9], ["제 폰", "D:\\2026년9월27일~", 18775, 544.7], ["유미", "D:\\01.인생메인\\13.폰백업\\02.유미폰", 32803, 469.4], ["유미", "D:\\05.유미폰백업", 17294, 255.6], ["유미", "D:\\01.인생메인\\01.유미유미\\백유미폰백업", 1573, 26.2], ["준형", "D:\\01.인생메인\\13.폰백업\\03.준형폰", 2944, 125.5], ["진아", "D:\\01.인생메인\\13.폰백업\\03.진아폰", 2485, 32.7], ["준형", "F:\\26년3월가족백업\\준형백업", 3230, 26.3], ["진아", "F:\\26년3월가족백업\\진아백업", 2969, 18.5], ["준형", "I:\\00.폰옮김\\준형구글포토", 3764, 40.8], ["진아", "I:\\00.폰옮김\\진아구글포토", 3038, 65.1], ["어른들", "D:\\01.인생메인\\13.폰백업\\05.어른들폰", 836, 2.0]]; // [누구, 경로, 파일수, GB]
+var K={'제 폰':'me','유미':'yumi','준형':'jh','진아':'ja','어른들':'eld'},WHO=['제 폰','유미','준형','진아','어른들'];
+function $(i){return document.getElementById(i)}
+function n0(v){return Math.round(v).toLocaleString('ko-KR')}
+function n1(v){return (Math.round(v*10)/10).toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1})}
+var gb=0,ph=0,vi=0,dup=0,years={},who={};
+Y.forEach(function(r){gb+=r[5];ph+=r[3];vi+=r[4];if(r[6])dup+=r[5];
+  var y=years[r[0]]||(years[r[0]]={year:r[0],total:0,dup:0});y.total+=r[5];if(r[6])y.dup+=r[5];else y[r[1]]=(y[r[1]]||0)+r[5];
+  var w=who[r[1]]||(who[r[1]]={gb:0});w.gb+=r[5]});
+var ys=Object.keys(years).sort().map(function(k){return years[k]});
+var top=ys.slice().sort(function(a,b){return b.total-a.total})[0];
+$('tot-tb').textContent=n1(gb/1000);$('top-y').textContent=top.year;$('top-gb').textContent=n0(top.total);
+$('k-gb').textContent=n0(gb);$('k-ph').textContent=n0(ph);$('k-vi').textContent=n0(vi);$('k-dup').textContent=n1(dup);$('k-net').textContent=n0(gb-dup);
+var d=Y.filter(function(r){return r[6]})[0];if(d){$('d-ph').textContent=n0(d[3]);$('d-vi').textContent=n0(d[4]);$('d-gb').textContent=n1(d[5])}
+// 연도별 막대
+var bars=$('bars'),max=Math.max.apply(null,ys.map(function(y){return y.total})),tip=document.createElement('div');tip.className='tip';tip.hidden=true;
+ys.forEach(function(y){var row=document.createElement('div');row.className='row';
+  var l=document.createElement('span');l.className='y';l.textContent=y.year;
+  var tr=document.createElement('div');tr.className='track';
+  WHO.map(function(w){return [w,y[w]||0,K[w]]}).concat([['중복 의심 (2024년폰백업 안의 2023년분)',y.dup,'dup']]).forEach(function(s){
+    if(!s[1])return;var e=document.createElement('div');e.className='seg'+(s[2]==='dup'?' hatch':'');if(s[2]!=='dup')e.style.background='var(--'+s[2]+')';
+    e.style.width=(s[1]/max*100)+'%';e.tabIndex=0;
+    function show(){tip.textContent=y.year+'년 · '+s[0]+': '+n1(s[1])+'GB';tip.hidden=false;var b=e.getBoundingClientRect(),p=bars.getBoundingClientRect();
+      tip.style.left=Math.max(0,Math.min(b.left-p.left,p.width-tip.offsetWidth))+'px';tip.style.top=(b.top-p.top-tip.offsetHeight-6)+'px'}
+    e.addEventListener('mouseenter',show);e.addEventListener('focus',show);e.addEventListener('click',show);
+    e.addEventListener('mouseleave',function(){tip.hidden=true});e.addEventListener('blur',function(){tip.hidden=true});tr.appendChild(e)});
+  var t=document.createElement('span');t.className='t';t.textContent=n0(y.total);
+  row.append(l,tr,t);bars.appendChild(row)});
+bars.appendChild(tip);
+// 사람별
+var wm=Math.max.apply(null,WHO.map(function(w){return who[w]?who[w].gb:0}));
+WHO.forEach(function(w){var g=who[w]?who[w].gb:0,row=document.createElement('div');row.className='row';
+  var l=document.createElement('span');l.className='y';l.textContent=w;
+  var wr=document.createElement('div'),b=document.createElement('div');b.className='bar';b.style.width=Math.max(.5,g/wm*100)+'%';b.style.background='var(--'+K[w]+')';wr.appendChild(b);
+  var t=document.createElement('span');t.className='t';t.textContent=n0(g)+'GB · '+n1(g/gb*100)+'%';
+  row.append(l,wr,t);$('who').appendChild(row)});
+// 표
+function td(x,c){var e=document.createElement('td');if(c)e.className=c;e.textContent=x;return e}
+function whoCell(w){var c=td(''),i=document.createElement('i');i.className='dot';i.style.background='var(--'+(K[w]||'me')+')';c.append(i,w);return c}
+function pathCell(p){var c=td(p,'p'),b=document.createElement('button');b.type='button';b.textContent='복사';b.addEventListener('click',function(){copy(p,'경로를 복사했어요')});c.appendChild(b);return c}
+function rows(){var f=$('f-who').value,tb=$('rows');tb.replaceChildren();
+  Y.forEach(function(r){if(f&&r[1]!==f)return;var tr=document.createElement('tr');if(r[6]){tr.className='dup';tr.title='2023년 폴더와 중복 의심'}
+    tr.append(td(r[0]),whoCell(r[1]),pathCell(r[2]),td(n0(r[3]),'n'),td(n0(r[4]),'n'),td(n1(r[5]),'n'));tb.appendChild(tr)})}
+$('f-who').addEventListener('change',rows);rows();
+F.forEach(function(r){var tr=document.createElement('tr');tr.append(whoCell(r[0]),pathCell(r[1]),td(n0(r[2]),'n'),td(n1(r[3]),'n'));$('frows').appendChild(tr)});
+// 주소 복사·공유
+function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2200)}
+function copy(u,msg){function old(){var x=document.createElement('textarea');x.value=u;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}x.remove();toast(ok?msg:u)}
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(u).then(function(){toast(msg)},old);else old()}
+$('acts').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.copy)copy(URL0,'주소를 복사했어요. 카톡에 붙여넣기 하세요');
+  else if(b.dataset.share){if(navigator.share)navigator.share({title:'폰 백업 연도별 현황',url:URL0}).catch(function(){});else copy(URL0,'주소를 복사했어요. 카톡에 붙여넣기 하세요')}});
+// 홈 화면 설치
+var dp=null,h=$('how'),ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/i.test(ua);
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
+function os(o){h.querySelectorAll('.tab button').forEach(function(x){x.classList.toggle('on',x.dataset.os===o)});h.querySelectorAll('ol').forEach(function(x){x.hidden=x.dataset.st!==o})}
+h.querySelectorAll('.tab button').forEach(function(x){x.addEventListener('click',function(){os(x.dataset.os)})});
+$('install').addEventListener('click',function(){if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null});return}os(ios?'ios':and?'and':'pc');h.classList.add('open')});
+$('howclose').addEventListener('click',function(){h.classList.remove('open')});h.addEventListener('click',function(e){if(e.target===h)h.classList.remove('open')});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>
