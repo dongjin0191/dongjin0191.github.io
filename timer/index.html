@@ -98,6 +98,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
 #bezel { fill: #fff; stroke: var(--ink); stroke-width: 5; }
 #arc { fill: none; stroke: var(--alarm); stroke-width: 9; }
 #ticks line, #hh, #mh { stroke: var(--ink); }
+#ticks text { font: 700 12px var(--font-num); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
 #hh { stroke-width: 9; }
 #mh { stroke-width: 6; }
 #sh { stroke: var(--alarm); stroke-width: 2; }
@@ -464,6 +465,9 @@ function showRun() {
 $('ticks').innerHTML = Array.from({ length: 60 }, (_, i) => {
   const h = i % 5 === 0, q = i % 15 === 0;
   return `<line y1="-90" y2="${q ? -70 : h ? -76 : -84}" stroke-width="${q ? 6 : h ? 4 : 1.2}" transform="rotate(${i * 6})"/>`;
+}).join('') + Array.from({ length: 12 }, (_, i) => {
+  const a = (i + 1) * Math.PI / 6;
+  return `<text x="${(60 * Math.sin(a)).toFixed(1)}" y="${(-60 * Math.cos(a)).toFixed(1)}">${i + 1}</text>`;
 }).join('');
 function drawClock() {
   const now = Date.now(), d = new Date(now), s = d.getSeconds(), m = d.getMinutes() + s / 60, h = d.getHours() % 12 + m / 60;
