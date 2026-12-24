@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f5fd1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="강의 타이머">
+<title>강의 끝 알람 타이머</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* layout: 한 컬럼 도구. 위에서 아래로 입력 → 계산 결과 → 시작 버튼. 실행 중엔 큰 카운트다운으로 바뀐다. */
+:root {
+  --bg: #eef1f5;
+  --panel: #ffffff;
+  --ink: #17202e;
+  --muted: #5d6b7e;
+  --line: #d6dce5;
+  --accent: #1f5fd1;
+  --accent-ink: #ffffff;
+  --alarm: #d8343a;
+  --ok: #17803d;
+  --font-body: "Noto Sans KR", system-ui, -apple-system, "Malgun Gothic", sans-serif;
+  --font-num: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f151e; --panel: #182130; --ink: #e8edf5; --muted: #93a1b5; --line: #2a3648;
+    --accent: #6ea0ff; --accent-ink: #0b1220; --alarm: #ff6b70; --ok: #52c47a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f151e; --panel: #182130; --ink: #e8edf5; --muted: #93a1b5; --line: #2a3648;
+  --accent: #6ea0ff; --accent-ink: #0b1220; --alarm: #ff6b70; --ok: #52c47a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.5; min-height: 100%; }
+main { max-width: 520px; margin: 0 auto; padding: 24px 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+h1 { font-size: 22px; margin: 0; text-wrap: balance; }
+.sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--line); padding: 4px; border-radius: 10px; }
+.tabs button { border: 0; background: transparent; color: var(--muted); font: 500 15px var(--font-body); padding: 9px; border-radius: 7px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.row { display: flex; gap: 12px; }
+.row > * { flex: 1; min-width: 0; }
+label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+input, select { font: 500 18px var(--font-num); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; width: 100%; }
+select { font-family: var(--font-body); font-size: 16px; }
+input.bad { border-color: var(--alarm); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 500 14px var(--font-body); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.result { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid var(--line); padding-top: 14px; }
+.result div { display: flex; flex-direction: column; gap: 2px; }
+.result span { font-size: 12px; color: var(--muted); }
+.result b { font: 700 20px var(--font-num); font-variant-numeric: tabular-nums; }
+.result .end b { color: var(--accent); }
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+.err { font-size: 13px; color: var(--alarm); margin: 0; min-height: 1em; }
+.primary { border: 0; background: var(--accent); color: var(--accent-ink); font: 700 17px var(--font-body); padding: 14px; border-radius: 10px; cursor: pointer; }
+.primary:disabled { opacity: .45; cursor: not-allowed; }
+.ghost { border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 500 15px var(--font-body); padding: 12px; border-radius: 10px; cursor: pointer; }
+.link { background: none; border: 0; color: var(--accent); font: 500 14px var(--font-body); cursor: pointer; padding: 0; text-align: left; }
+.run { text-align: center; align-items: stretch; }
+.run .label { color: var(--muted); font-size: 14px; }
+.count { font: 700 clamp(48px, 18vw, 84px) var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1.1; }
+.endat { font-size: 16px; color: var(--muted); }
+.endat b { color: var(--ink); font-family: var(--font-num); }
+.bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s linear; }
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ring { border-color: var(--alarm); animation: pulse 1s ease-in-out infinite; }
+.ring .count { color: var(--alarm); }
+.ring .stop { background: var(--alarm); color: #fff; }
+@keyframes pulse { 50% { background: color-mix(in srgb, var(--alarm) 14%, var(--panel)); } }
+@media (prefers-reduced-motion: reduce) { .ring { animation: none; } .bar i { transition: none; } }
+[hidden] { display: none !important; }
+footer { color: var(--muted); font-size: 12px; text-align: center; }
+.addr p { margin: 0; font-size: 13px; color: var(--muted); }
+.addr p b { display: block; color: var(--ink); font-size: 15px; word-break: break-all; user-select: all; }
+.addr { gap: 12px; }
+.acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.acts > * { min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
+.acts .primary { grid-column: 1 / -1; font-size: 16px; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 700; z-index: 70; max-width: 90vw; word-break: break-all; }
+#how { position: fixed; inset: 0; background: #000a; display: none; z-index: 60; align-items: center; justify-content: center; padding: 16px; }
+#how.open { display: flex; }
+#how .sheet { background: var(--panel); width: 100%; max-width: 480px; max-height: 100%; overflow: auto; border-radius: 16px; padding: 22px 20px; display: flex; flex-direction: column; gap: 14px; }
+#how h2 { margin: 0; font-size: 19px; text-align: center; }
+#how .os { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#how .os button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 9px; padding: 11px 4px; font: 700 15px var(--font-body); cursor: pointer; }
+#how .os button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+#how ol { margin: 0; padding-left: 24px; font-size: 16px; line-height: 1.8; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>강의 끝 알람 타이머</h1>
+    <p class="sub">지금 재생 위치와 전체 길이를 넣으면 끝나는 시각을 계산하고, 그때 알람을 울립니다.</p>
+  </header>
+
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" id="tab-lec" aria-selected="true" data-mode="lec">강의 모드</button>
+    <button role="tab" id="tab-gen" aria-selected="false" data-mode="gen">일반 타이머</button>
+  </div>
+
+  <section class="card" id="setup">
+    <div id="lecForm" class="card" style="border:0;padding:0">
+      <div class="row">
+        <label for="cur">현재 재생 위치
+          <input id="cur" inputmode="numeric" autocomplete="off" placeholder="21:15" value="21:15">
+        </label>
+        <label for="total">전체 길이
+          <input id="total" inputmode="numeric" autocomplete="off" placeholder="63:03" value="63:03">
+        </label>
+      </div>
+      <label>재생 배속</label>
+      <div class="chips" id="speedChips" style="margin-top:-8px"></div>
+      <p class="hint">시간은 분:초(21:15) 또는 시:분:초(1:02:03)로 씁니다. 플레이어 아래쪽에 보이는 숫자를 그대로 옮기세요.</p>
+    </div>
+
+    <div id="genForm" class="card" style="border:0;padding:0" hidden>
+      <div class="row">
+        <label for="gh">시간<input id="gh" type="number" min="0" max="99" inputmode="numeric" value="0"></label>
+        <label for="gm">분<input id="gm" type="number" min="0" max="999" inputmode="numeric" value="25"></label>
+        <label for="gs">초<input id="gs" type="number" min="0" max="59" inputmode="numeric" value="0"></label>
+      </div>
+      <div class="chips" id="presets"></div>
+    </div>
+
+    <label for="pre">미리 알림
+      <select id="pre">
+        <option value="0">사용 안 함</option>
+        <option value="1">끝나기 1분 전</option>
+        <option value="3">끝나기 3분 전</option>
+        <option value="5">끝나기 5분 전</option>
+        <option value="10">끝나기 10분 전</option>
+      </select>
+    </label>
+
+    <div class="result" id="result">
+      <div><span id="r1l">남은 강의</span><b id="r1">--</b></div>
+      <div><span>실제 소요</span><b id="r2">--</b></div>
+      <div class="end"><span>끝나는 시각</span><b id="r3">--</b></div>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+
+    <button class="primary" id="start">알람 시작</button>
+    <button class="link" id="test">소리 테스트</button>
+  </section>
+
+  <section class="card run" id="runView" hidden>
+    <div class="label" id="runLabel"></div>
+    <div class="count" id="count">00:00</div>
+    <div class="endat">끝나는 시각 <b id="endAt">--:--:--</b></div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="btns">
+      <button class="ghost" id="pause">일시정지</button>
+      <button class="ghost" id="cancel">취소</button>
+    </div>
+    <button class="primary stop" id="stop" hidden>알람 끄기</button>
+    <p class="hint" id="runHint">이 창을 닫으면 알람이 울리지 않습니다. 다른 탭으로 옮겨도 괜찮습니다.</p>
+  </section>
+
+  <section class="card addr" aria-label="주소와 설치">
+    <p>이 타이머 주소<b>https://dongjin0191.github.io/timer/</b></p>
+    <div class="acts">
+      <button class="ghost" type="button" id="copyUrl">주소 복사</button>
+      <button class="ghost" type="button" id="shareUrl">공유</button>
+      <button class="primary" type="button" id="install">바탕화면에 설치</button>
+    </div>
+  </section>
+
+  <footer>브라우저 안에서만 동작하며 입력한 값은 어디에도 전송되지 않습니다.</footer>
+</main>
+<div id="how" role="dialog" aria-modal="true" aria-labelledby="howT"><div class="sheet">
+  <h2 id="howT">바탕화면에 설치하는 방법</h2>
+  <div class="os"><button type="button" data-os="pc">컴퓨터</button><button type="button" data-os="and">안드로이드</button><button type="button" data-os="ios">아이폰</button></div>
+  <ol data-st="pc"><li><b>크롬</b>이나 <b>엣지</b>로 이 주소를 엽니다.</li><li>주소창 오른쪽 끝의 <b>설치 아이콘</b>(모니터 모양)을 누릅니다.</li><li><b>설치</b>를 누르면 앱으로 설치됩니다. 바탕화면 바로가기를 묻는 창이 나오면 허용하세요.</li></ol>
+  <ol data-st="and"><li><b>크롬</b> 오른쪽 위 <b>메뉴 ⋮</b>를 누릅니다.</li><li><b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 누르고 <b>설치</b>를 누릅니다.</li></ol>
+  <ol data-st="ios"><li><b>사파리</b>에서 <b>공유 버튼</b>(네모 위로 화살표)을 누릅니다.</li><li><b>홈 화면에 추가</b>, <b>추가</b>를 차례로 누릅니다.</li></ol>
+  <p class="hint" id="inapp" hidden>카카오톡이나 밴드 안에서는 설치할 수 없습니다. 메뉴에서 <b>다른 브라우저로 열기</b>를 먼저 눌러 주세요.</p>
+  <button type="button" class="primary" id="howClose">확인</button>
+</div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const SPEEDS = ['1', '1.25', '1.5', '1.75', '2'];
+const PRESETS = [[5,'5분'],[10,'10분'],[25,'25분'],[50,'50분'],[90,'1시간 30분']];
+
+// state: 새로고침/새 버전에도 유지할 값은 모두 여기 둔다.
+let S = { mode: 'lec', cur: '21:15', total: '63:03', speed: '1', gh: '0', gm: '25', gs: '0', pre: '0', run: null };
+let audio = null, ringTimer = null, ringing = false, titleBase = document.title, titleTimer = null;
+
+function parseT(str) {
+  const p = String(str).trim().split(':');
+  if (!str.trim() || p.length > 3 || p.some(x => !/^\d+$/.test(x.trim()))) return null;
+  let s = 0; p.forEach(x => { s = s * 60 + parseInt(x, 10); });
+  return s;
+}
+function fmt(sec) {
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  const p = n => String(n).padStart(2, '0');
+  return h > 0 ? h + ':' + p(m) + ':' + p(s) : p(m) + ':' + p(s);
+}
+function clock(ts) {
+  const d = new Date(ts), p = n => String(n).padStart(2, '0');
+  return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+
+// 현재 입력에서 계산: {label, remainSec(영상 기준), realSec(실제 소요)} 또는 {error}
+function compute() {
+  if (S.mode === 'lec') {
+    const c = parseT(S.cur), t = parseT(S.total), sp = parseFloat(S.speed);
+    $('cur').classList.toggle('bad', c === null);
+    $('total').classList.toggle('bad', t === null);
+    if (c === null || t === null) return { error: '시간을 21:15 같은 형식으로 입력하세요.' };
+    if (!(sp > 0)) return { error: '배속을 선택하세요.' };
+    if (c >= t) return { error: '현재 위치가 전체 길이보다 작아야 합니다.' };
+    return { label: '강의 남은 시간', remainSec: t - c, realSec: (t - c) / sp };
+  }
+  const sec = (+S.gh || 0) * 3600 + (+S.gm || 0) * 60 + (+S.gs || 0);
+  if (sec <= 0) return { error: '1초 이상으로 설정하세요.' };
+  return { label: '타이머', remainSec: sec, realSec: sec };
+}
+
+function renderSetup() {
+  const r = compute();
+  $('err').textContent = r.error || '';
+  $('start').disabled = !!r.error;
+  $('r1l').textContent = S.mode === 'lec' ? '남은 강의' : '설정 시간';
+  if (r.error) { $('r1').textContent = $('r2').textContent = $('r3').textContent = '--'; return; }
+  $('r1').textContent = fmt(r.remainSec);
+  $('r2').textContent = fmt(r.realSec);
+  $('r3').textContent = clock(Date.now() + r.realSec * 1000);
+}
+
+function renderMode() {
+  const lec = S.mode === 'lec';
+  $('lecForm').hidden = !lec; $('genForm').hidden = lec;
+  $('tab-lec').setAttribute('aria-selected', lec);
+  $('tab-gen').setAttribute('aria-selected', !lec);
+  renderSetup();
+}
+function renderChips() {
+  $('speedChips').innerHTML = SPEEDS.map(s => `<button type="button" data-s="${s}" aria-pressed="${S.speed === s}">${s}배속</button>`).join('');
+}
+function renderInputs() {
+  $('cur').value = S.cur; $('total').value = S.total;
+  $('gh').value = S.gh; $('gm').value = S.gm; $('gs').value = S.gs; $('pre').value = S.pre;
+}
+
+// ---- 소리 ----
+function initAudio() {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+  } catch (e) { audio = null; }
+}
+function tone(freq, at, dur, vol) {
+  if (!audio) return;
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = 'sine'; o.frequency.value = freq;
+  const t = audio.currentTime + at;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.02);
+  g.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(g); g.connect(audio.destination);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function chime() { tone(880, 0, .3, .25); tone(1175, .3, .4, .25); }
+function alarmPattern() { [0, .3, .6, .9].forEach((t, i) => tone(i % 2 ? 1319 : 988, t, .22, .4)); }
+
+// ---- 실행 ----
+function startRun() {
+  const r = compute(); if (r.error) return;
+  initAudio();
+  try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+  const ms = r.realSec * 1000;
+  S.run = { end: Date.now() + ms, total: ms, paused: null, preDone: false, label: r.label };
+  showRun(); tick();
+}
+function showRun() {
+  const on = !!S.run;
+  $('setup').hidden = on; $('runView').hidden = !on; $('tabs').hidden = on;
+  if (on) $('runLabel').textContent = S.run.label + ' · ' + (S.mode === 'lec' ? S.speed + '배속' : '카운트다운');
+}
+function remainMs() { return S.run.paused != null ? S.run.paused : S.run.end - Date.now(); }
+
+function tick() {
+  if (!S.run) return;
+  const rem = remainMs();
+  const pre = (+S.pre) * 60000;
+  if (!ringing && pre && !S.run.preDone && rem > 0 && rem <= pre) { S.run.preDone = true; chime(); }
+  if (rem <= 0) { startRing(); return; }
+  $('count').textContent = fmt(Math.ceil(rem / 1000));
+  $('endAt').textContent = S.run.paused != null ? '일시정지 중' : clock(S.run.end);
+  $('barFill').style.width = Math.min(100, (1 - rem / S.run.total) * 100) + '%';
+  document.title = fmt(Math.ceil(rem / 1000)) + ' · ' + titleBase;
+}
+setInterval(tick, 250);
+
+function startRing() {
+  if (ringing) return;
+  ringing = true;
+  $('runView').classList.add('ring');
+  $('count').textContent = '끝!';
+  $('endAt').innerHTML = '<b>시간이 되었습니다</b>';
+  $('barFill').style.width = '100%';
+  $('pause').hidden = true; $('cancel').hidden = true; $('stop').hidden = false;
+  $('runHint').textContent = '';
+  initAudio(); alarmPattern();
+  ringTimer = setInterval(alarmPattern, 1500);
+  let on = false;
+  titleTimer = setInterval(() => { on = !on; document.title = (on ? '⏰ 끝났습니다! ' : '') + titleBase; }, 700);
+  try { if ('Notification' in window && Notification.permission === 'granted') new Notification('알람', { body: S.run.label + ' 시간이 끝났습니다.' }); } catch (e) {}
+}
+function endRun() {
+  clearInterval(ringTimer); clearInterval(titleTimer);
+  ringing = false; S.run = null;
+  document.title = titleBase;
+  $('runView').classList.remove('ring');
+  $('pause').hidden = false; $('cancel').hidden = false; $('stop').hidden = true;
+  $('runHint').textContent = '이 창을 닫으면 알람이 울리지 않습니다. 다른 탭으로 옮겨도 괜찮습니다.';
+  showRun(); renderSetup();
+}
+function togglePause() {
+  const r = S.run; if (!r || ringing) return;
+  if (r.paused == null) { r.paused = Math.max(0, r.end - Date.now()); $('pause').textContent = '다시 시작'; }
+  else { r.end = Date.now() + r.paused; r.paused = null; $('pause').textContent = '일시정지'; }
+  tick();
+}
+
+// ---- 이벤트 ----
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) { S.mode = b.dataset.mode; renderMode(); } });
+$('speedChips').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { S.speed = b.dataset.s; renderChips(); renderSetup(); } });
+$('presets').innerHTML = PRESETS.map(([m, l]) => `<button type="button" data-m="${m}">${l}</button>`).join('');
+$('presets').addEventListener('click', e => {
+  const b = e.target.closest('[data-m]'); if (!b) return;
+  const m = +b.dataset.m; S.gh = String(Math.floor(m / 60)); S.gm = String(m % 60); S.gs = '0'; renderInputs(); renderSetup();
+});
+[['cur','cur'],['total','total'],['gh','gh'],['gm','gm'],['gs','gs'],['pre','pre']].forEach(([id, k]) => {
+  $(id).addEventListener('input', () => { S[k] = $(id).value; renderSetup(); });
+});
+$('start').addEventListener('click', startRun);
+$('test').addEventListener('click', () => { initAudio(); alarmPattern(); });
+$('pause').addEventListener('click', togglePause);
+$('cancel').addEventListener('click', endRun);
+$('stop').addEventListener('click', endRun);
+setInterval(() => { if (!S.run) renderSetup(); }, 1000);
+
+// ---- 주소 복사·공유·설치 ----
+const APP_URL = 'https://dongjin0191.github.io/timer/';
+function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2400); }
+function copyUrl() {
+  const done = () => toast('주소를 복사했어요. 카톡에 붙여넣기 하세요');
+  const old = () => {
+    const x = document.createElement('textarea'); x.value = APP_URL; x.readOnly = true; x.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(x); x.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    x.remove(); ok ? done() : toast('위 주소를 길게 눌러 복사하세요');
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(APP_URL).then(done, old); else old();
+}
+$('copyUrl').addEventListener('click', copyUrl);
+$('shareUrl').addEventListener('click', () => {
+  if (navigator.share) navigator.share({ title: titleBase, url: APP_URL }).catch(e => { if (e.name !== 'AbortError') copyUrl(); });
+  else copyUrl();
+});
+const UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installEvt = null;
+function showOs(o) {
+  document.querySelectorAll('#how [data-os]').forEach(b => b.setAttribute('aria-pressed', b.dataset.os === o));
+  document.querySelectorAll('#how [data-st]').forEach(l => { l.hidden = l.dataset.st !== o; });
+}
+const closeHow = () => $('how').classList.remove('open');
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+window.addEventListener('appinstalled', () => { installEvt = null; $('install').hidden = true; toast('설치했어요. 이제 아이콘으로 여세요'); });
+if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('install').hidden = true;
+$('install').addEventListener('click', () => {
+  if (installEvt) { const e = installEvt; installEvt = null; e.prompt(); return; }
+  showOs(IOS ? 'ios' : /Android/.test(UA) ? 'and' : 'pc');
+  $('inapp').hidden = !/KAKAOTALK|NAVER|Line\/|FBAN|FBAV|Instagram|BAND/i.test(UA);
+  $('how').classList.add('open'); $('howClose').focus();
+});
+$('how').addEventListener('click', e => {
+  const b = e.target.closest('[data-os]');
+  if (b) showOs(b.dataset.os); else if (e.target === $('how') || e.target === $('howClose')) closeHow();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeHow(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+function boot(d) {
+  if (d && d.mode) S = Object.assign(S, d);
+  renderChips(); renderInputs(); renderMode(); showRun();
+  if (S.run) { if (S.run.paused != null) $('pause').textContent = '다시 시작'; tick(); }
+}
+// 새로고침해도 입력값과 진행 중인 알람을 이어 간다. 닫힌 사이에 끝난 알람은 버린다.
+const KEY = 'timer.state';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+if (saved.run && saved.run.paused == null && saved.run.end <= Date.now()) saved.run = null;
+addEventListener('pagehide', () => { try { localStorage.setItem(KEY, JSON.stringify({ ...S, run: ringing ? null : S.run })); } catch (e) {} });
+boot(saved);
+</script>
+</body>
+</html>
