@@ -172,6 +172,17 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     <button class="link" id="test">소리 테스트</button>
   </section>
 
+  <section class="card" id="voiceCard">
+    <div><b>내 목소리 알람</b><p class="hint" id="voiceState" role="status"></p></div>
+    <p class="hint">읽을 말: “강의 끝났어요. 빨리 정리해주세요. 오늘도 화이팅, 사랑해요.”</p>
+    <button class="ghost" type="button" id="rec">녹음 시작</button>
+    <div class="btns" id="voiceBtns" hidden>
+      <button class="ghost" type="button" id="voicePlay">들어보기</button>
+      <button class="ghost" type="button" id="voiceDel">녹음 지우기</button>
+    </div>
+    <p class="hint">녹음은 이 기기의 이 브라우저에만 저장되고 다른 곳으로 보내지 않습니다.</p>
+  </section>
+
   <section class="card run" id="runView" hidden>
     <div class="label" id="runLabel"></div>
     <div class="count" id="count">00:00</div>
@@ -204,7 +215,7 @@ const PRESETS = [[5,'5분'],[10,'10분'],[25,'25분'],[50,'50분'],[90,'1시간 
 
 // state: 새로고침/새 버전에도 유지할 값은 모두 여기 둔다.
 let S = { mode: 'lec', cur: '21:15', total: '63:03', speed: '1', gh: '0', gm: '25', gs: '0', pre: '0', run: null };
-let audio = null, ringTimer = null, ringing = false, titleBase = document.title, titleTimer = null;
+let audio = null, ringing = false, titleBase = document.title, titleTimer = null;
 
 function parseT(str) {
   const p = String(str).trim().split(':');
@@ -272,10 +283,10 @@ function initAudio() {
     if (audio.state === 'suspended') audio.resume();
   } catch (e) { audio = null; }
 }
-function tone(freq, at, dur, vol) {
+function tone(freq, at, dur, vol, type = 'sine') {
   if (!audio) return;
   const o = audio.createOscillator(), g = audio.createGain();
-  o.type = 'sine'; o.frequency.value = freq;
+  o.type = type; o.frequency.value = freq;
   const t = audio.currentTime + at;
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(vol, t + 0.02);
@@ -284,12 +295,140 @@ function tone(freq, at, dur, vol) {
   o.start(t); o.stop(t + dur + 0.05);
 }
 function chime() { tone(880, 0, .3, .25); tone(1175, .3, .4, .25); }
-function alarmPattern() { [0, .3, .6, .9].forEach((t, i) => tone(i % 2 ? 1319 : 988, t, .22, .4)); }
+// 사각파는 같은 크기의 사인파보다 훨씬 크게 들린다. 약 2.4초 동안 울린다.
+function alarmPattern() { for (let i = 0; i < 8; i++) tone(i % 2 ? 1319 : 988, i * .3, .26, .95, 'square'); }
+
+// ---- 말소리 ----
+const PHRASES = ['강의 끝났어요', '빨리 정리해주세요', '오늘도 화이팅 사랑해요'];
+const synth = window.speechSynthesis;
+let talk = 0, talkUntil = 0; // talk: 지금 말하는 회차 번호(0이면 말하지 않음)
+let talkSeq = 0;
+function koVoice() {
+  const vs = synth.getVoices(), ko = vs.filter(v => /^ko/i.test(v.lang));
+  return { none: vs.length > 0 && !ko.length, voice: ko.find(v => v.localService) || ko[0] || null };
+}
+function speak() {
+  if (voiceBuf && playVoice()) return true;
+  if (!synth) return false;
+  const { none, voice } = koVoice();
+  if (none) return false; // 한국어 목소리가 없는 기기는 알람음만 반복
+  const id = talk = ++talkSeq;
+  talkUntil = Date.now() + 15000;
+  const done = () => { if (talk === id) talk = 0; };
+  synth.cancel();
+  PHRASES.forEach((p, i) => {
+    const u = new SpeechSynthesisUtterance(p);
+    u.lang = 'ko-KR'; if (voice) u.voice = voice;
+    u.volume = 1; u.pitch = 1.1;
+    if (i === PHRASES.length - 1) u.onend = done;
+    u.onerror = done;
+    synth.speak(u);
+  });
+  return true;
+}
+function hush() {
+  talk = 0;
+  if (voiceSrc) { voiceSrc.onended = null; try { voiceSrc.stop(); } catch (e) {} voiceSrc = null; }
+  if (synth) synth.cancel();
+}
+
+// ---- 내 목소리 녹음 (IndexedDB에 저장) ----
+let voiceBuf = null, voiceSrc = null, recorder = null, recTimer = null;
+const REC_MAX = 20;
+function playVoice() {
+  initAudio(); if (!audio) return false;
+  hush();
+  const id = talk = ++talkSeq;
+  talkUntil = Date.now() + voiceBuf.duration * 1000 + 2000;
+  let peak = 0;
+  const d = voiceBuf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
+  const src = audio.createBufferSource(), g = audio.createGain();
+  src.buffer = voiceBuf; g.gain.value = Math.min(8, .98 / (peak || 1)); // 작게 녹음돼도 크게 재생
+  src.connect(g); g.connect(audio.destination);
+  src.onended = () => { if (talk === id) talk = 0; };
+  voiceSrc = src; src.start();
+  return true;
+}
+function voiceDb(mode, fn) {
+  return new Promise((ok, no) => {
+    const o = indexedDB.open('timer-voice', 1);
+    o.onupgradeneeded = () => o.result.createObjectStore('v');
+    o.onerror = () => no(o.error);
+    o.onsuccess = () => {
+      const t = o.result.transaction('v', mode), r = fn(t.objectStore('v'));
+      t.oncomplete = () => { o.result.close(); ok(r.result); };
+      t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
+    };
+  });
+}
+const decodeVoice = data => new OfflineAudioContext(1, 1, 44100).decodeAudioData(data);
+function renderVoice(msg) {
+  const on = !!recorder;
+  $('rec').textContent = on ? '녹음 끝내기' : voiceBuf ? '다시 녹음' : '녹음 시작';
+  $('voiceBtns').hidden = on || !voiceBuf;
+  $('voiceState').textContent = msg || (voiceBuf ? '알람이 울릴 때 내 목소리가 나옵니다.' : '녹음이 없어 기본 음성이 나옵니다.');
+}
+async function record() {
+  if (recorder) { recorder.stop(); return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) { renderVoice('이 브라우저에서는 녹음할 수 없습니다. 크롬이나 엣지로 여세요.'); return; }
+  hush();
+  $('rec').disabled = true;
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { renderVoice(e.name === 'NotFoundError' ? '마이크를 찾지 못했습니다. 마이크를 연결해 주세요.' : '마이크를 쓸 수 없습니다. 주소창 왼쪽 아이콘에서 마이크를 허용해 주세요.'); return; }
+  finally { $('rec').disabled = false; }
+  if (S.run) { stream.getTracks().forEach(t => t.stop()); return; }
+  const parts = [], r = recorder = new MediaRecorder(stream);
+  r.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+  r.onstop = async () => {
+    clearInterval(recTimer); stream.getTracks().forEach(t => t.stop()); recorder = null;
+    let msg;
+    try {
+      const data = await new Blob(parts, { type: r.mimeType }).arrayBuffer();
+      voiceBuf = await decodeVoice(data.slice(0));
+      try { await voiceDb('readwrite', o => o.put(data, 'voice')); }
+      catch (e) { msg = '녹음했지만 저장하지 못했습니다. 이 창을 닫으면 사라집니다.'; }
+    } catch (e) { msg = '녹음에 실패했습니다. 다시 해 주세요.'; }
+    renderVoice(msg);
+  };
+  r.start();
+  const t0 = Date.now(), show = () => {
+    const s = Math.floor((Date.now() - t0) / 1000);
+    if (s >= REC_MAX) { if (r.state !== 'inactive') r.stop(); return; }
+    renderVoice('녹음 중 ' + s + '초 (최대 ' + REC_MAX + '초)');
+  };
+  show(); recTimer = setInterval(show, 250);
+}
+$('rec').addEventListener('click', record);
+$('voicePlay').addEventListener('click', playVoice);
+$('voiceDel').addEventListener('click', async () => {
+  hush();
+  try { await voiceDb('readwrite', o => o.delete('voice')); voiceBuf = null; renderVoice(); }
+  catch (e) { renderVoice('지우지 못했습니다. 다시 눌러 주세요.'); }
+});
+renderVoice();
+voiceDb('readonly', o => o.get('voice')).then(d => d && decodeVoice(d)).then(b => { if (b && !voiceBuf) { voiceBuf = b; if (!recorder) renderVoice(); } }).catch(() => {});
+// 휴대폰은 버튼을 눌렀을 때 한 번 말해 두어야 나중에 말소리가 허용된다.
+function unlockSpeech() { if (!synth) return; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); }
+if (synth) synth.getVoices();
+
+// 알람을 끌 때까지 알람음 → 말소리 → 알람음을 반복한다.
+let ringNext = 0, ringTalk = false;
+function ringStep() {
+  const now = Date.now();
+  if (talk && now > talkUntil) hush();
+  if (talk || now < ringNext) return;
+  if (ringTalk) { ringTalk = false; if (speak()) return; }
+  initAudio(); alarmPattern();
+  ringNext = now + 2600; ringTalk = true;
+}
 
 // ---- 실행 ----
 function startRun() {
   const r = compute(); if (r.error) return;
-  initAudio();
+  if (recorder) recorder.stop();
+  initAudio(); hush(); unlockSpeech();
   try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
   const ms = r.realSec * 1000;
   S.run = { end: Date.now() + ms, total: ms, paused: null, preDone: false, label: r.label };
@@ -297,13 +436,14 @@ function startRun() {
 }
 function showRun() {
   const on = !!S.run;
-  $('setup').hidden = on; $('runView').hidden = !on; $('tabs').hidden = on;
+  $('setup').hidden = $('voiceCard').hidden = on; $('runView').hidden = !on; $('tabs').hidden = on;
   if (on) $('runLabel').textContent = S.run.label + ' · ' + (S.mode === 'lec' ? S.speed + '배속' : '카운트다운');
 }
 function remainMs() { return S.run.paused != null ? S.run.paused : S.run.end - Date.now(); }
 
 function tick() {
   if (!S.run) return;
+  if (ringing) { ringStep(); return; }
   const rem = remainMs();
   const pre = (+S.pre) * 60000;
   if (!ringing && pre && !S.run.preDone && rem > 0 && rem <= pre) { S.run.preDone = true; chime(); }
@@ -313,7 +453,11 @@ function tick() {
   $('barFill').style.width = Math.min(100, (1 - rem / S.run.total) * 100) + '%';
   document.title = fmt(Math.ceil(rem / 1000)) + ' · ' + titleBase;
 }
-setInterval(tick, 250);
+// 탭이 가려지면 브라우저가 타이머를 1분에 한 번까지 늦추므로 워커로 시간을 잰다.
+try {
+  const w = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 250)'], { type: 'text/javascript' })));
+  w.onmessage = tick; w.onerror = () => setInterval(tick, 250);
+} catch (e) { setInterval(tick, 250); }
 
 function startRing() {
   if (ringing) return;
@@ -324,14 +468,14 @@ function startRing() {
   $('barFill').style.width = '100%';
   $('pause').hidden = true; $('cancel').hidden = true; $('stop').hidden = false;
   $('runHint').textContent = '';
-  initAudio(); alarmPattern();
-  ringTimer = setInterval(alarmPattern, 1500);
+  hush(); ringNext = 0; ringTalk = false; ringStep();
   let on = false;
   titleTimer = setInterval(() => { on = !on; document.title = (on ? '⏰ 끝났습니다! ' : '') + titleBase; }, 700);
   try { if ('Notification' in window && Notification.permission === 'granted') new Notification('알람', { body: S.run.label + ' 시간이 끝났습니다.' }); } catch (e) {}
 }
 function endRun() {
-  clearInterval(ringTimer); clearInterval(titleTimer);
+  clearInterval(titleTimer); hush();
+  if (audio) { audio.close(); audio = null; } // 예약된 알람음도 바로 멈춘다
   ringing = false; S.run = null;
   document.title = titleBase;
   $('runView').classList.remove('ring');
@@ -358,7 +502,7 @@ $('presets').addEventListener('click', e => {
   $(id).addEventListener('input', () => { S[k] = $(id).value; renderSetup(); });
 });
 $('start').addEventListener('click', startRun);
-$('test').addEventListener('click', () => { initAudio(); alarmPattern(); });
+$('test').addEventListener('click', () => { hush(); initAudio(); alarmPattern(); unlockSpeech(); setTimeout(() => { if (!S.run) speak(); }, 2600); });
 $('pause').addEventListener('click', togglePause);
 $('cancel').addEventListener('click', endRun);
 $('stop').addEventListener('click', endRun);
