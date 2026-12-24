@@ -50,7 +50,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 500 14px var(--font-body); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
 .chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.result { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid var(--line); padding-top: 14px; }
+.result { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; border-top: 1px solid var(--line); padding-top: 14px; }
 .result div { display: flex; flex-direction: column; gap: 2px; }
 .result span { font-size: 12px; color: var(--muted); }
 .result b { font: 700 20px var(--font-num); font-variant-numeric: tabular-nums; }
@@ -157,8 +157,6 @@ main:has(.ring) #bezel { stroke: var(--alarm); }
           <input id="total" inputmode="numeric" autocomplete="off" placeholder="63:03" value="63:03">
         </label>
       </div>
-      <label>재생 배속</label>
-      <div class="chips" id="speedChips" style="margin-top:-8px"></div>
       <p class="hint">시간은 분:초(21:15) 또는 시:분:초(1:02:03)로 씁니다. 플레이어 아래쪽에 보이는 숫자를 그대로 옮기세요.</p>
     </div>
 
@@ -183,7 +181,6 @@ main:has(.ring) #bezel { stroke: var(--alarm); }
 
     <div class="result" id="result">
       <div><span id="r1l">남은 강의</span><b id="r1">--</b></div>
-      <div><span>실제 소요</span><b id="r2">--</b></div>
       <div class="end"><span>끝나는 시각</span><b id="r3">--</b></div>
     </div>
     <p class="err" id="err" role="alert"></p>
@@ -232,11 +229,10 @@ main:has(.ring) #bezel { stroke: var(--alarm); }
 
 <script>
 const $ = id => document.getElementById(id);
-const SPEEDS = ['1', '1.25', '1.5', '1.75', '2'];
 const PRESETS = [[5,'5분'],[10,'10분'],[25,'25분'],[50,'50분'],[90,'1시간 30분']];
 
 // state: 새로고침/새 버전에도 유지할 값은 모두 여기 둔다.
-let S = { mode: 'lec', cur: '21:15', total: '63:03', speed: '1', gh: '0', gm: '25', gs: '0', pre: '0', run: null };
+let S = { mode: 'lec', cur: '21:15', total: '63:03', gh: '0', gm: '25', gs: '0', pre: '0', run: null };
 let audio = null, ringing = false, titleBase = document.title, titleTimer = null;
 
 function parseT(str) {
@@ -256,20 +252,19 @@ function clock(ts) {
   return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
 }
 
-// 현재 입력에서 계산: {label, remainSec(영상 기준), realSec(실제 소요)} 또는 {error}
+// 현재 입력에서 계산: {label, sec(남은 초)} 또는 {error}
 function compute() {
   if (S.mode === 'lec') {
-    const c = parseT(S.cur), t = parseT(S.total), sp = parseFloat(S.speed);
+    const c = parseT(S.cur), t = parseT(S.total);
     $('cur').classList.toggle('bad', c === null);
     $('total').classList.toggle('bad', t === null);
     if (c === null || t === null) return { error: '시간을 21:15 같은 형식으로 입력하세요.' };
-    if (!(sp > 0)) return { error: '배속을 선택하세요.' };
     if (c >= t) return { error: '현재 위치가 전체 길이보다 작아야 합니다.' };
-    return { label: '강의 남은 시간', remainSec: t - c, realSec: (t - c) / sp };
+    return { label: '강의 남은 시간', sec: t - c };
   }
   const sec = (+S.gh || 0) * 3600 + (+S.gm || 0) * 60 + (+S.gs || 0);
   if (sec <= 0) return { error: '1초 이상으로 설정하세요.' };
-  return { label: '타이머', remainSec: sec, realSec: sec };
+  return { label: '타이머', sec };
 }
 
 function renderSetup() {
@@ -277,10 +272,9 @@ function renderSetup() {
   $('err').textContent = r.error || '';
   $('start').disabled = !!r.error;
   $('r1l').textContent = S.mode === 'lec' ? '남은 강의' : '설정 시간';
-  if (r.error) { $('r1').textContent = $('r2').textContent = $('r3').textContent = '--'; return; }
-  $('r1').textContent = fmt(r.remainSec);
-  $('r2').textContent = fmt(r.realSec);
-  $('r3').textContent = clock(Date.now() + r.realSec * 1000);
+  if (r.error) { $('r1').textContent = $('r3').textContent = '--'; return; }
+  $('r1').textContent = fmt(r.sec);
+  $('r3').textContent = clock(Date.now() + r.sec * 1000);
 }
 
 function renderMode() {
@@ -289,9 +283,6 @@ function renderMode() {
   $('tab-lec').setAttribute('aria-selected', lec);
   $('tab-gen').setAttribute('aria-selected', !lec);
   renderSetup();
-}
-function renderChips() {
-  $('speedChips').innerHTML = SPEEDS.map(s => `<button type="button" data-s="${s}" aria-pressed="${S.speed === s}">${s}배속</button>`).join('');
 }
 function renderInputs() {
   $('cur').value = S.cur; $('total').value = S.total;
@@ -452,14 +443,14 @@ function startRun() {
   if (recorder) recorder.stop();
   initAudio(); hush(); unlockSpeech();
   try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
-  const ms = r.realSec * 1000;
+  const ms = r.sec * 1000;
   S.run = { end: Date.now() + ms, total: ms, paused: null, preDone: false, label: r.label };
   showRun(); tick();
 }
 function showRun() {
   const on = !!S.run;
   $('setup').hidden = $('voiceCard').hidden = on; $('runView').hidden = !on; $('tabs').hidden = on;
-  if (on) $('runLabel').textContent = S.run.label + ' · ' + (S.mode === 'lec' ? S.speed + '배속' : '카운트다운');
+  if (on) $('runLabel').textContent = S.run.label;
 }
 // ---- 시계 ----
 $('ticks').innerHTML = Array.from({ length: 60 }, (_, i) => {
@@ -475,7 +466,7 @@ function drawClock() {
   $('mh').setAttribute('transform', `rotate(${m * 6})`);
   $('sh').setAttribute('transform', `rotate(${s * 6})`);
   const c = S.run ? null : compute();
-  const left = ringing ? 0 : S.run ? Math.max(0, remainMs()) : c.error ? 0 : c.realSec * 1000;
+  const left = ringing ? 0 : S.run ? Math.max(0, remainMs()) : c.error ? 0 : c.sec * 1000;
   // 빨간 띠: 분침 자리에서 끝나는 분까지. 한 시간이 넘으면 한 바퀴를 채운다.
   const a = m * 6 * Math.PI / 180, w = Math.min(left / 3600000, .9999) * 2 * Math.PI, R = 86;
   const at = x => (R * Math.sin(x)).toFixed(2) + ' ' + (-R * Math.cos(x)).toFixed(2);
@@ -536,7 +527,6 @@ function togglePause() {
 
 // ---- 이벤트 ----
 $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) { S.mode = b.dataset.mode; renderMode(); } });
-$('speedChips').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { S.speed = b.dataset.s; renderChips(); renderSetup(); } });
 $('presets').innerHTML = PRESETS.map(([m, l]) => `<button type="button" data-m="${m}">${l}</button>`).join('');
 $('presets').addEventListener('click', e => {
   const b = e.target.closest('[data-m]'); if (!b) return;
@@ -595,7 +585,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 
 function boot(d) {
   if (d && d.mode) S = Object.assign(S, d);
-  renderChips(); renderInputs(); renderMode(); showRun();
+  renderInputs(); renderMode(); showRun();
   drawClock();
   if (S.run) { if (S.run.paused != null) $('pause').textContent = '다시 시작'; tick(); }
 }
