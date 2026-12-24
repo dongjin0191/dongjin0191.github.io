@@ -593,7 +593,19 @@ $('how').addEventListener('click', e => {
   if (b) showOs(b.dataset.os); else if (e.target === $('how') || e.target === $('howClose')) closeHow();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeHow(); });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// 새 버전이 나오면, 알람·녹음·입력 중이 아닐 때 창을 스스로 새로 고친다.
+let stale = false;
+function refreshIfIdle() { if (stale && !S.run && !recorder && !S.cur && !S.total) { stale = false; location.reload(); } }
+if ('serviceWorker' in navigator) {
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) stale = true; });
+  navigator.serviceWorker.register('sw.js').then(r => {
+    const check = () => r.update().catch(() => {});
+    setInterval(check, 30 * 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  }).catch(() => {});
+  setInterval(refreshIfIdle, 3000);
+}
 
 function boot(d) {
   if (d && d.mode) S = Object.assign(S, d);
