@@ -4,44 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#1f5fd1">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="clock-192.png">
+<link rel="apple-touch-icon" href="clock-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="강의 타이머">
 <title>강의 끝 알람 타이머</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* layout: 한 컬럼 도구. 위에서 아래로 입력 → 계산 결과 → 시작 버튼. 실행 중엔 큰 카운트다운으로 바뀐다. */
+/* layout: 흰 바탕의 벽시계. 좁은 화면은 주소 → 시계 → 입력, 넓은 화면은 왼쪽에 시계, 오른쪽에 입력. 빨강은 남은 시간에만 쓴다. */
 :root {
-  --bg: #eef1f5;
+  --bg: #ffffff;
   --panel: #ffffff;
-  --ink: #17202e;
-  --muted: #5d6b7e;
-  --line: #d6dce5;
-  --accent: #1f5fd1;
+  --ink: #111111;
+  --muted: #595959;
+  --line: #d4d4d4;
+  --accent: #111111;
   --accent-ink: #ffffff;
-  --alarm: #d8343a;
-  --ok: #17803d;
+  --alarm: #d81e1e;
   --font-body: "Noto Sans KR", system-ui, -apple-system, "Malgun Gothic", sans-serif;
-  --font-num: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --font-num: "Inter", "Noto Sans KR", system-ui, sans-serif;
   color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0f151e; --panel: #182130; --ink: #e8edf5; --muted: #93a1b5; --line: #2a3648;
-    --accent: #6ea0ff; --accent-ink: #0b1220; --alarm: #ff6b70; --ok: #52c47a;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0f151e; --panel: #182130; --ink: #e8edf5; --muted: #93a1b5; --line: #2a3648;
-  --accent: #6ea0ff; --accent-ink: #0b1220; --alarm: #ff6b70; --ok: #52c47a;
-  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -49,7 +36,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-body); 
 main { max-width: 520px; margin: 0 auto; padding: 24px 16px 48px; display: flex; flex-direction: column; gap: 16px; }
 h1 { font-size: 22px; margin: 0; text-wrap: balance; }
 .sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--line); padding: 4px; border-radius: 10px; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #ececec; padding: 4px; border-radius: 10px; }
 .tabs button { border: 0; background: transparent; color: var(--muted); font: 500 15px var(--font-body); padding: 9px; border-radius: 7px; cursor: pointer; }
 .tabs button[aria-selected="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
@@ -67,7 +54,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .result div { display: flex; flex-direction: column; gap: 2px; }
 .result span { font-size: 12px; color: var(--muted); }
 .result b { font: 700 20px var(--font-num); font-variant-numeric: tabular-nums; }
-.result .end b { color: var(--accent); }
+.result .end b { color: var(--alarm); }
 .hint { font-size: 13px; color: var(--muted); margin: 0; }
 .err { font-size: 13px; color: var(--alarm); margin: 0; min-height: 1em; }
 .primary { border: 0; background: var(--accent); color: var(--accent-ink); font: 700 17px var(--font-body); padding: 14px; border-radius: 10px; cursor: pointer; }
@@ -92,9 +79,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
 .addr p { margin: 0; font-size: 13px; color: var(--muted); }
 .addr p b { display: block; color: var(--ink); font-size: 15px; word-break: break-all; user-select: all; }
 .addr { gap: 12px; }
-.acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.acts { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 6px; }
 .acts > * { min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
-.acts .primary { grid-column: 1 / -1; font-size: 16px; }
+.acts .ghost, .acts .primary { font-size: 14px; padding: 6px 4px; }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 700; z-index: 70; max-width: 90vw; word-break: break-all; }
 #how { position: fixed; inset: 0; background: #000a; display: none; z-index: 60; align-items: center; justify-content: center; padding: 16px; }
 #how.open { display: flex; }
@@ -104,10 +91,27 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
 #how .os button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 9px; padding: 11px 4px; font: 700 15px var(--font-body); cursor: pointer; }
 #how .os button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 #how ol { margin: 0; padding-left: 24px; font-size: 16px; line-height: 1.8; }
+.side, .work { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.clock { margin: 0; text-align: center; }
+.clock svg { display: block; width: min(100%, 300px); margin: 0 auto; }
+.clock figcaption { margin-top: 8px; font: 500 15px var(--font-num); font-variant-numeric: tabular-nums; color: var(--muted); }
+#bezel { fill: #fff; stroke: var(--ink); stroke-width: 5; }
+#arc { fill: none; stroke: var(--alarm); stroke-width: 9; }
+#ticks line, #hh, #mh { stroke: var(--ink); }
+#hh { stroke-width: 9; }
+#mh { stroke-width: 6; }
+#sh { stroke: var(--alarm); stroke-width: 2; }
+main:has(.ring) #bezel { stroke: var(--alarm); }
+@media (min-width: 860px) {
+  main { max-width: 1040px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px 48px; align-items: start; }
+  .clock svg { width: min(100%, 420px); }
+  footer { grid-column: 1 / -1; }
+}
 </style>
 </head>
 <body>
 <main>
+  <div class="side">
   <header>
     <h1>강의 끝 알람 타이머</h1>
     <p class="sub">지금 재생 위치와 전체 길이를 넣으면 끝나는 시각을 계산하고, 그때 알람을 울립니다.</p>
@@ -122,6 +126,21 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     </div>
   </section>
 
+  <figure class="clock">
+    <svg viewBox="-100 -100 200 200" role="img" aria-label="현재 시각을 보여 주는 시계. 빨간 띠는 끝날 때까지 남은 시간">
+      <circle id="bezel" r="97"/>
+      <path id="arc"/>
+      <g id="ticks"></g>
+      <line id="hh" y1="12" y2="-46"/>
+      <line id="mh" y1="14" y2="-74"/>
+      <line id="sh" y1="20" y2="-78"/>
+      <circle r="5" fill="#d81e1e"/>
+    </svg>
+    <figcaption id="clockCap"></figcaption>
+  </figure>
+  </div>
+
+  <div class="work">
   <div class="tabs" role="tablist" id="tabs">
     <button role="tab" id="tab-lec" aria-selected="true" data-mode="lec">강의 모드</button>
     <button role="tab" id="tab-gen" aria-selected="false" data-mode="gen">일반 타이머</button>
@@ -195,6 +214,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     <button class="primary stop" id="stop" hidden>알람 끄기</button>
     <p class="hint" id="runHint">이 창을 닫으면 알람이 울리지 않습니다. 다른 탭으로 옮겨도 괜찮습니다.</p>
   </section>
+
+  </div>
 
   <footer>브라우저 안에서만 동작하며 입력한 값은 어디에도 전송되지 않습니다.</footer>
 </main>
@@ -439,6 +460,25 @@ function showRun() {
   $('setup').hidden = $('voiceCard').hidden = on; $('runView').hidden = !on; $('tabs').hidden = on;
   if (on) $('runLabel').textContent = S.run.label + ' · ' + (S.mode === 'lec' ? S.speed + '배속' : '카운트다운');
 }
+// ---- 시계 ----
+$('ticks').innerHTML = Array.from({ length: 60 }, (_, i) => {
+  const h = i % 5 === 0, q = i % 15 === 0;
+  return `<line y1="-90" y2="${q ? -70 : h ? -76 : -84}" stroke-width="${q ? 6 : h ? 4 : 1.2}" transform="rotate(${i * 6})"/>`;
+}).join('');
+function drawClock() {
+  const now = Date.now(), d = new Date(now), s = d.getSeconds(), m = d.getMinutes() + s / 60, h = d.getHours() % 12 + m / 60;
+  $('hh').setAttribute('transform', `rotate(${h * 30})`);
+  $('mh').setAttribute('transform', `rotate(${m * 6})`);
+  $('sh').setAttribute('transform', `rotate(${s * 6})`);
+  const c = S.run ? null : compute();
+  const left = ringing ? 0 : S.run ? Math.max(0, remainMs()) : c.error ? 0 : c.realSec * 1000;
+  // 빨간 띠: 분침 자리에서 끝나는 분까지. 한 시간이 넘으면 한 바퀴를 채운다.
+  const a = m * 6 * Math.PI / 180, w = Math.min(left / 3600000, .9999) * 2 * Math.PI, R = 86;
+  const at = x => (R * Math.sin(x)).toFixed(2) + ' ' + (-R * Math.cos(x)).toFixed(2);
+  $('arc').setAttribute('d', left ? `M${at(a)}A${R} ${R} 0 ${w > Math.PI ? 1 : 0} 1 ${at(a + w)}` : '');
+  $('clockCap').textContent = '지금 ' + clock(now).slice(0, 5) + (left ? ' · 끝 ' + clock(now + left).slice(0, 5) : '');
+}
+setInterval(drawClock, 250);
 function remainMs() { return S.run.paused != null ? S.run.paused : S.run.end - Date.now(); }
 
 function tick() {
@@ -552,6 +592,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 function boot(d) {
   if (d && d.mode) S = Object.assign(S, d);
   renderChips(); renderInputs(); renderMode(); showRun();
+  drawClock();
   if (S.run) { if (S.run.paused != null) $('pause').textContent = '다시 시작'; tick(); }
 }
 // 새로고침해도 입력값과 진행 중인 알람을 이어 간다. 닫힌 사이에 끝난 알람은 버린다.
