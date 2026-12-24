@@ -113,6 +113,15 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     <p class="sub">지금 재생 위치와 전체 길이를 넣으면 끝나는 시각을 계산하고, 그때 알람을 울립니다.</p>
   </header>
 
+  <section class="card addr" aria-label="주소와 설치">
+    <p>이 타이머 주소<b>https://dongjin0191.github.io/timer/</b></p>
+    <div class="acts">
+      <button class="ghost" type="button" id="copyUrl">주소 복사</button>
+      <button class="ghost" type="button" id="shareUrl">공유</button>
+      <button class="primary" type="button" id="install">바탕화면에 설치</button>
+    </div>
+  </section>
+
   <div class="tabs" role="tablist" id="tabs">
     <button role="tab" id="tab-lec" aria-selected="true" data-mode="lec">강의 모드</button>
     <button role="tab" id="tab-gen" aria-selected="false" data-mode="gen">일반 타이머</button>
@@ -174,15 +183,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     </div>
     <button class="primary stop" id="stop" hidden>알람 끄기</button>
     <p class="hint" id="runHint">이 창을 닫으면 알람이 울리지 않습니다. 다른 탭으로 옮겨도 괜찮습니다.</p>
-  </section>
-
-  <section class="card addr" aria-label="주소와 설치">
-    <p>이 타이머 주소<b>https://dongjin0191.github.io/timer/</b></p>
-    <div class="acts">
-      <button class="ghost" type="button" id="copyUrl">주소 복사</button>
-      <button class="ghost" type="button" id="shareUrl">공유</button>
-      <button class="primary" type="button" id="install">바탕화면에 설치</button>
-    </div>
   </section>
 
   <footer>브라우저 안에서만 동작하며 입력한 값은 어디에도 전송되지 않습니다.</footer>
@@ -373,7 +373,7 @@ function copyUrl() {
     const x = document.createElement('textarea'); x.value = APP_URL; x.readOnly = true; x.style.cssText = 'position:fixed;opacity:0';
     document.body.appendChild(x); x.select();
     let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
-    x.remove(); ok ? done() : toast('위 주소를 길게 눌러 복사하세요');
+    x.remove(); ok ? done() : toast('주소를 길게 눌러 복사하세요');
   };
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(APP_URL).then(done, old); else old();
 }
