@@ -92,7 +92,13 @@ button.mh.pastm{color:var(--muted)}
 .steps ol{margin:0;padding-left:20px;font-size:14.5px;color:#cfd6e0}
 .steps li{margin:3px 0}
 .note{margin:0;font-size:13px;color:var(--muted)}
-@media (display-mode:standalone){#install,#copy{display:none}}
+.topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#000;border:1px solid var(--ch);border-radius:14px;padding:10px 12px}
+.topbar .addr{flex:1 1 260px;min-width:0;font-size:19px;font-weight:800;color:var(--text);overflow-wrap:anywhere;user-select:all;letter-spacing:-.01em}
+.topbar .addr small{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.topbar .btns{display:flex;gap:8px;flex-wrap:wrap}
+.topbar .act{font-size:16px;padding:9px 16px}
+@media (max-width:700px){.topbar .addr{font-size:15.5px}.topbar .btns{width:100%;gap:6px}.topbar .btns .act{flex:1;padding:10px 4px;text-align:center;font-size:14.5px;white-space:nowrap}}
+@media (display-mode:standalone){#install{display:none}}
 #pcdl{text-decoration:none}
 @media (max-width:700px),(pointer:coarse){#pcdl{display:none}}
 @media (max-width:800px){.steps{grid-template-columns:1fr}}
@@ -108,10 +114,16 @@ button.mh.pastm{color:var(--muted)}
 </head>
 <body>
 <div class="wrap">
+  <div class="topbar">
+    <div class="addr"><small>라파일정표 주소</small><span id="topurl">https://dongjin0191.github.io/rapa-schedule/</span></div>
+    <div class="btns">
+      <button class="act" id="copy" type="button">📋 주소 복사</button>
+      <button class="act" id="share" type="button">📤 공유</button>
+      <button class="act" id="install" type="button">📲 홈 화면 설치</button>
+    </div>
+  </div>
   <header>
     <div><div class="tline"><h1><img src="icon-192.png" alt="">라파일정표</h1>
-      <button class="act" id="copy" type="button">주소 복사</button>
-      <button class="act" id="install" type="button">홈 화면에 앱 설치</button>
       <a class="act" id="pcdl" href="RaphaSchedule_Install.bat" download="RaphaSchedule_Install.bat">PC 바탕화면 아이콘 받기</a>
       <button class="act" id="subbtn" type="button">폰 캘린더에 구독</button></div>
       <div class="today" id="today"></div></div>
@@ -243,7 +255,10 @@ function copy(btn){
     try{if(document.execCommand('copy')){done();return}}catch(e){}btn.textContent='주소를 길게 눌러 복사';};
   try{navigator.clipboard.writeText(URL0).then(done,fallback)}catch(e){fallback()}
 }
-$('copy').onclick=()=>copy($('copy'));$('copy2').onclick=()=>copy($('copy2'));
+$('copy').onclick=()=>copy($('copy'));
+$('share').onclick=async()=>{const b=$('share');
+  if(navigator.share){try{await navigator.share({title:'라파일정표',text:'라파일정표 - 주요 일정 보기',url:URL0})}catch(e){}return}
+  copy(b);};$('copy2').onclick=()=>copy($('copy2'));
 let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').classList.add('ok')});
 addEventListener('appinstalled',()=>{$('install').textContent='설치됨 ✓';deferred=null});
