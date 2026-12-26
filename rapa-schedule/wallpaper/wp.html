@@ -76,4 +76,5 @@ document.getElementById('ph').innerHTML=`<div class="mt">주요일정</div>${leg
 // split phone agenda into two columns
 const all=[];MONTHS.forEach(([y,m])=>{all.push(`<div class="mh">${m}월</div>`);EV.filter(e=>e.s.getFullYear()==y&&e.m==m).forEach(e=>all.push(rows([e])))});
 const half=Math.ceil(all.length/2);document.getElementById('phag').innerHTML=`<div>${all.slice(0,half).join('')}</div><div>${all.slice(half).join('')}</div>`;
+document.querySelectorAll("#pc .g").forEach(g=>{const n=g.querySelectorAll(".c").length;if(n>35)g.querySelectorAll(".c").forEach(c=>c.style.height="192px")});
 </script></body></html>
