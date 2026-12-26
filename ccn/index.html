@@ -1,72 +1,105 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CCN 라파 대시보드</title>
+<title>CCN 라파 대시보드 · 처치앤시민신문</title>
 <style>
-:root{--navy:#1f3a5f;--bg:#f4f5f7;--line:#e3e6ea}
+:root{--red:#e50012;--crimson:#c8102e;--ink:#111;--navy:#243b8c;--line:#d9d9d9;--bg:#f5f5f3}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Malgun Gothic",system-ui,sans-serif;background:var(--bg);color:#222}
-header{background:var(--navy);color:#fff;padding:16px 20px}
-header h1{margin:0;font-size:20px}header p{margin:4px 0 0;font-size:13px;opacity:.85}
-header a{color:#cfe3ff;font-size:13px}
-main{max-width:980px;margin:0 auto;padding:14px 16px 40px}
-h2{font-size:15px;color:var(--navy);margin:20px 0 8px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.card{background:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 1px 3px #0002;text-decoration:none;color:inherit;display:block}
-.card b{display:block;font-size:14px;margin-bottom:3px}.card span{font-size:12.5px;color:#555}
-.num{font-size:28px;font-weight:700;color:var(--navy)}
-table{border-collapse:collapse;width:100%;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px #0002}
-th,td{padding:9px 11px;border-bottom:1px solid var(--line);font-size:13px;text-align:left;vertical-align:top}
-th{background:#e8edf3}a{color:#1f5fa8}
-.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;background:#e8edf3;color:var(--navy)}
-.up{border-left:4px solid #c0392b}
-.note{font-size:12px;color:#666;margin-top:6px;line-height:1.6}
+body{margin:0;font-family:"Malgun Gothic","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:inherit;text-decoration:none}
+/* 마스트헤드 */
+.mast{background:#fff;border-bottom:2px solid var(--ink)}
+.mast .in{max-width:1100px;margin:0 auto;padding:18px 20px 14px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.tag1{font-size:15px;line-height:1.5;flex:1 1 200px;min-width:170px}.tag1 small{display:block;color:#555;font-size:13px}
+.logo{display:flex;align-items:center;justify-content:center;font-weight:900;letter-spacing:-1px;font-size:clamp(22px,6.4vw,44px);line-height:1;flex:0 1 auto;white-space:nowrap}
+.logo i{font-style:normal;font-size:.62em;margin:0 1px;position:relative;top:4px}
+.logo .bx{background:var(--red);color:#fff;padding:3px 6px;margin:0 6px}
+.logo .bx2{background:var(--red);color:#fff;padding:3px 6px;margin-left:6px}
+.sub{text-align:center;font-size:12px;font-weight:700;letter-spacing:3px;padding:0 0 12px;background:#fff}
+.right{flex:1 1 200px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.cms{background:var(--crimson);color:#fff;font-weight:700;font-size:14px;padding:11px 24px;border-radius:24px}
+.srch{border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:12px;color:#888;min-width:170px}
+nav{background:#fff;border-bottom:1px solid var(--line)}
+nav .in{max-width:1100px;margin:0 auto;padding:0 20px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+nav a{padding:13px 8px;font-weight:700;font-size:14.5px}
+nav a.n1{color:var(--navy)}nav a.n2{color:var(--crimson)}
+/* 본문 */
+main{max-width:1100px;margin:0 auto;padding:6px 20px 48px}
+.hd{display:flex;align-items:baseline;justify-content:space-between;margin:26px 0 10px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.hd h2{margin:0;font-size:18px}.hd span{font-size:12px;color:#666}
+.hd h2::before{content:"";display:inline-block;width:8px;height:18px;background:var(--red);margin-right:8px;vertical-align:-3px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.st{background:#fff;border:1px solid var(--line);padding:14px 16px}
+.st .k{font-size:12.5px;color:#666}.st .v{font-size:34px;font-weight:900;margin:2px 0}
+.st.hot{border-top:4px solid var(--red)}.st .d{font-size:12.5px;color:#444;line-height:1.5}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line)}
+th,td{padding:11px 12px;border-bottom:1px solid var(--line);font-size:14px;text-align:left;vertical-align:top}
+th{background:#efefec;font-size:12.5px}
+td a{font-weight:700}td a:hover{color:var(--red);text-decoration:underline}
+.pill{display:inline-block;padding:2px 9px;font-size:11.5px;font-weight:700;color:#fff;background:var(--navy)}
+.pill.r{background:var(--red)}.pill.k{background:#444}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.c{background:#fff;border:1px solid var(--line);padding:14px 16px;display:block}
+.c b{display:block;font-size:15px;margin-bottom:4px}.c span{font-size:12.5px;color:#555;line-height:1.5}
+a.c:hover{border-color:var(--red)}
+.note{font-size:12px;color:#666;margin:8px 0 0;line-height:1.6}
+.rule{background:#fff;border:1px solid var(--line);border-left:4px solid var(--red);padding:14px 18px;font-size:14px;line-height:1.9}
+footer{border-top:2px solid var(--ink);background:#fff;text-align:center;font-size:12px;color:#666;padding:16px}
+footer a{color:var(--crimson);font-weight:700}
+@media(max-width:640px){.tag1{display:none}.mast .in{justify-content:center;gap:10px}.right{align-items:center;flex-direction:row;justify-content:center}.srch{display:none}nav .in{justify-content:center}nav a{padding:10px 8px;font-size:13.5px}.logo .bx,.logo .bx2{padding:2px 4px;margin:0 3px}}
 </style></head><body>
-<header><h1>CCN 라파 대시보드</h1>
-<p>처치앤시민신문(CCN24) · 이동진 객원기자 · 기사 작성·제출 현황 &nbsp;|&nbsp; <a href="https://dongjin0191.github.io/rapa/">← 라파올</a></p></header>
+
+<div class="mast"><div class="in">
+  <div class="tag1">교회와 시민을 잇는 따뜻한 언론<small>교회를 담고, 시민을 만나다</small></div>
+  <a class="logo" href="https://ccn24.com/" aria-label="처치앤시민신문 CCN24">처치<i>앤</i>시민<span class="bx">신문</span>CCN<span class="bx2">24</span></a>
+  <div class="right"><a class="cms" href="https://ccn24.com/participate/mission">CMS문서선교</a><div class="srch">라파 대시보드 · 이동진 객원기자</div></div>
+</div>
+<div class="sub">CHURCH &amp; CITIZEN NEWS</div></div>
+<nav><div class="in">
+  <a class="n1" href="#status">현황</a><a class="n2" href="#list">기사 누적</a><a href="#cover">다가오는 취재</a><a href="#types">기사 유형</a><a href="#rule">작성 원칙</a><a href="#links">바로가기</a><a href="https://dongjin0191.github.io/rapa/">라파올</a>
+</div></nav>
+
 <main>
-
-<h2>현황</h2>
-<div class="cards">
-  <div class="card"><span>발행 기사 (누적)</span><div class="num">3</div><span>2026.12.03 ~ 12.26</span></div>
-  <div class="card up"><span>다가오는 취재</span><div class="num">1</div><span>12/28(월) 화기총 이·취임식 — 주 기사(인터뷰)+보조 기사(단신) 대상</span></div>
-  <div class="card"><span>적용 지침</span><div class="num" style="font-size:22px">V3.5</div><span>제1~12조·제46~50조 수록, 제13~45조 미수록</span></div>
+<div class="hd" id="status"><h2>현황</h2><span>CCN 라파 · 이동진 객원기자</span></div>
+<div class="stats">
+  <div class="st"><div class="k">발행 기사 (누적)</div><div class="v">3</div><div class="d">2026.12.03 ~ 12.26 · 교계 네트워크</div></div>
+  <div class="st hot"><div class="k">다가오는 취재</div><div class="v">1</div><div class="d">12/28(월) 화기총 이·취임식<br>주 기사 + 보조 기사</div></div>
+  <div class="st"><div class="k">적용 지침</div><div class="v" style="font-size:26px;padding-top:7px">V3.5</div><div class="d">제1~12조·제46~50조 수록<br>제13~45조 미수록</div></div>
 </div>
 
-<h2>기사 누적목록</h2>
+<div class="hd" id="list"><h2>기사 누적목록</h2><span>ccn24.com/news 1~95 전수 확인</span></div>
 <table>
-<tr><th>No.</th><th>입력일</th><th>제목</th><th>유형</th></tr>
-<tr><td>3</td><td>12.26</td><td><a href="https://ccn24.com/news/81">동탄즐거운교회, 성탄절 맞아 지역 어르신들에게 떡국 선물세트 후원</a></td><td><span class="tag">후원·나눔</span></td></tr>
-<tr><td>2</td><td>12.26</td><td><a href="https://ccn24.com/news/80">동탄기독교연합회, 감사로 맺은 2026년… 소망으로 여는 2027년</a></td><td><span class="tag">행사(송년모임)</span></td></tr>
-<tr><td>1</td><td>12.03</td><td><a href="https://ccn24.com/news/66">동탄기독교연합회, 제190차 조찬기도회 개최… 제20회기 기도의 첫걸음</a></td><td><span class="tag">행사(기도회)</span></td></tr>
+<tr><th style="width:44px">No.</th><th style="width:70px">입력일</th><th>제목</th><th style="width:130px">유형</th></tr>
+<tr><td>3</td><td>12.26</td><td><a href="https://ccn24.com/news/81">동탄즐거운교회, 성탄절 맞아 지역 어르신들에게 떡국 선물세트 후원</a></td><td><span class="pill k">후원·나눔</span></td></tr>
+<tr><td>2</td><td>12.26</td><td><a href="https://ccn24.com/news/80">동탄기독교연합회, 감사로 맺은 2026년… 소망으로 여는 2027년</a></td><td><span class="pill">행사(송년모임)</span></td></tr>
+<tr><td>1</td><td>12.03</td><td><a href="https://ccn24.com/news/66">동탄기독교연합회, 제190차 조찬기도회 개최… 제20회기 기도의 첫걸음</a></td><td><span class="pill">행사(기도회)</span></td></tr>
 </table>
-<p class="note">ccn24.com 기사 1~95번 전수 확인 결과 이동진 객원기자 명의 기사 3건. 새 기사는 이어서 누적합니다.</p>
+<p class="note">이동진 객원기자 명의 기사만 집계합니다. 새 기사는 이어서 누적합니다.</p>
 
-<h2>다가오는 취재</h2>
+<div class="hd" id="cover"><h2>다가오는 취재</h2><span>출처: 라파올 · 라파일정표</span></div>
 <table>
-<tr><th>일시</th><th>행사</th><th>예정 기사</th></tr>
-<tr><td>12/28(월) 11:00</td><td>화기총 이·취임식 (서신감리교회)</td><td>주 기사 TYPE C(C-001 목회자 인터뷰) + 보조 기사 TYPE E(E-001 이·취임 감사예배 단신)</td></tr>
+<tr><th style="width:130px">일시</th><th>행사</th><th>예정 기사</th></tr>
+<tr><td>12/28(월) 11:00</td><td><b>화기총 이·취임식</b> (서신감리교회)</td><td><span class="pill r">주 기사</span> C-001 목회자 인터뷰 &nbsp;<span class="pill k">보조 기사</span> E-001 이·취임 감사예배 단신</td></tr>
 </table>
-<p class="note">일정 출처: 라파올 · 라파일정표. 기사 형식은 지침 V3.5 제46~50조 기준.</p>
 
-<h2>기사 유형 (편집 모델)</h2>
-<div class="cards">
-  <div class="card"><b>행사 보도</b><span>연합회 예배·기도회·송년모임 (사례: news/66, 80)</span></div>
-  <div class="card"><b>후원·나눔</b><span>교회 지역 후원 (사례: news/81)</span></div>
-  <div class="card"><b>C-001 목회자 인터뷰</b><span>취임 소감·사역 비전·연합·지역·다음 세대·새해 메시지</span></div>
-  <div class="card"><b>E-001 이·취임 단신</b><span>일시·장소·이임자·취임자·순서 + 예배 개요 박스</span></div>
+<div class="hd" id="types"><h2>기사 유형 (편집 모델)</h2><span>지침 V3.5 제46~50조</span></div>
+<div class="grid">
+  <div class="c"><b>행사 보도</b><span>연합회 예배·기도회·송년모임 (news/66, 80)</span></div>
+  <div class="c"><b>후원·나눔</b><span>교회 지역 후원 (news/81)</span></div>
+  <div class="c"><b>C-001 목회자 인터뷰</b><span>취임 소감 · 사역 비전 · 교회 연합 · 지역사회 · 다음 세대 · 새해 메시지</span></div>
+  <div class="c"><b>E-001 이·취임 단신</b><span>일시·장소·이임자·취임자·순서 + 예배 개요 박스</span></div>
 </div>
 
-<h2>작성 원칙 요약</h2>
-<table>
-<tr><td>① 취재 자료에 없는 사실·발언은 쓰지 않는다 · ② 존칭(목사님·장로님) 금지, 첫 소개 때 교회·직책 표기 · ③ 직접 인용은 녹취와 대조 · ④ 확인 안 된 정보는 '확인 필요' 표시 후 발송 전 해결 · ⑤ 사진 번호·파일명은 발행 본문에 노출하지 않음</td></tr>
-</table>
+<div class="hd" id="rule"><h2>작성 원칙 요약</h2><span>주 기사는 사람과 비전, 보조 기사는 행사와 사실</span></div>
+<div class="rule">① 취재 자료에 없는 사실·발언은 쓰지 않는다 &nbsp;② 존칭(목사님·장로님) 금지, 첫 소개 때 교회·직책 표기<br>③ 직접 인용은 녹취와 대조 &nbsp;④ 확인 안 된 정보는 '확인 필요' 표시 후 발송 전 해결 &nbsp;⑤ 사진 번호·파일명은 발행 본문에 노출하지 않음</div>
 
-<h2>바로가기</h2>
-<div class="cards">
-  <a class="card" href="https://ccn24.com/"><b>처치앤시민신문 홈</b><span>ccn24.com</span></a>
-  <a class="card" href="https://ccn24.com/member/login"><b>로그인</b><span>ccn24.com/member/login</span></a>
-  <a class="card" href="https://dongjin0191.github.io/rapa-schedule/"><b>라파일정표</b><span>취재 일정 확인</span></a>
-  <a class="card" href="https://dongjin0191.github.io/rapa/"><b>라파올</b><span>전체 대시보드</span></a>
+<div class="hd" id="links"><h2>바로가기</h2><span></span></div>
+<div class="grid">
+  <a class="c" href="https://ccn24.com/"><b>처치앤시민신문 홈</b><span>ccn24.com</span></a>
+  <a class="c" href="https://ccn24.com/member/login"><b>로그인</b><span>ccn24.com/member/login</span></a>
+  <a class="c" href="https://dongjin0191.github.io/rapa-schedule/"><b>라파일정표</b><span>취재 일정 확인</span></a>
+  <a class="c" href="https://dongjin0191.github.io/rapa/"><b>라파올</b><span>전체 대시보드</span></a>
 </div>
-</main></body></html>
+</main>
+<footer>© CCN 라파 · 이동진 객원기자 · <a href="https://ccn24.com/">처치앤시민신문 CCN24</a></footer>
+</body></html>
