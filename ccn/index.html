@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CCN 라파 대시보드</title>
+<style>
+:root{--navy:#1f3a5f;--bg:#f4f5f7;--line:#e3e6ea}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Malgun Gothic",system-ui,sans-serif;background:var(--bg);color:#222}
+header{background:var(--navy);color:#fff;padding:16px 20px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;font-size:13px;opacity:.85}
+header a{color:#cfe3ff;font-size:13px}
+main{max-width:980px;margin:0 auto;padding:14px 16px 40px}
+h2{font-size:15px;color:var(--navy);margin:20px 0 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.card{background:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 1px 3px #0002;text-decoration:none;color:inherit;display:block}
+.card b{display:block;font-size:14px;margin-bottom:3px}.card span{font-size:12.5px;color:#555}
+.num{font-size:28px;font-weight:700;color:var(--navy)}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px #0002}
+th,td{padding:9px 11px;border-bottom:1px solid var(--line);font-size:13px;text-align:left;vertical-align:top}
+th{background:#e8edf3}a{color:#1f5fa8}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;background:#e8edf3;color:var(--navy)}
+.up{border-left:4px solid #c0392b}
+.note{font-size:12px;color:#666;margin-top:6px;line-height:1.6}
+</style></head><body>
+<header><h1>CCN 라파 대시보드</h1>
+<p>처치앤시민신문(CCN24) · 이동진 객원기자 · 기사 작성·제출 현황 &nbsp;|&nbsp; <a href="https://dongjin0191.github.io/rapa/">← 라파올</a></p></header>
+<main>
+
+<h2>현황</h2>
+<div class="cards">
+  <div class="card"><span>발행 기사 (누적)</span><div class="num">3</div><span>2026.12.03 ~ 12.26</span></div>
+  <div class="card up"><span>다가오는 취재</span><div class="num">1</div><span>12/28(월) 화기총 이·취임식 — 주 기사(인터뷰)+보조 기사(단신) 대상</span></div>
+  <div class="card"><span>적용 지침</span><div class="num" style="font-size:22px">V3.5</div><span>제1~12조·제46~50조 수록, 제13~45조 미수록</span></div>
+</div>
+
+<h2>기사 누적목록</h2>
+<table>
+<tr><th>No.</th><th>입력일</th><th>제목</th><th>유형</th></tr>
+<tr><td>3</td><td>12.26</td><td><a href="https://ccn24.com/news/81">동탄즐거운교회, 성탄절 맞아 지역 어르신들에게 떡국 선물세트 후원</a></td><td><span class="tag">후원·나눔</span></td></tr>
+<tr><td>2</td><td>12.26</td><td><a href="https://ccn24.com/news/80">동탄기독교연합회, 감사로 맺은 2026년… 소망으로 여는 2027년</a></td><td><span class="tag">행사(송년모임)</span></td></tr>
+<tr><td>1</td><td>12.03</td><td><a href="https://ccn24.com/news/66">동탄기독교연합회, 제190차 조찬기도회 개최… 제20회기 기도의 첫걸음</a></td><td><span class="tag">행사(기도회)</span></td></tr>
+</table>
+<p class="note">ccn24.com 기사 1~95번 전수 확인 결과 이동진 객원기자 명의 기사 3건. 새 기사는 이어서 누적합니다.</p>
+
+<h2>다가오는 취재</h2>
+<table>
+<tr><th>일시</th><th>행사</th><th>예정 기사</th></tr>
+<tr><td>12/28(월) 11:00</td><td>화기총 이·취임식 (서신감리교회)</td><td>주 기사 TYPE C(C-001 목회자 인터뷰) + 보조 기사 TYPE E(E-001 이·취임 감사예배 단신)</td></tr>
+</table>
+<p class="note">일정 출처: 라파올 · 라파일정표. 기사 형식은 지침 V3.5 제46~50조 기준.</p>
+
+<h2>기사 유형 (편집 모델)</h2>
+<div class="cards">
+  <div class="card"><b>행사 보도</b><span>연합회 예배·기도회·송년모임 (사례: news/66, 80)</span></div>
+  <div class="card"><b>후원·나눔</b><span>교회 지역 후원 (사례: news/81)</span></div>
+  <div class="card"><b>C-001 목회자 인터뷰</b><span>취임 소감·사역 비전·연합·지역·다음 세대·새해 메시지</span></div>
+  <div class="card"><b>E-001 이·취임 단신</b><span>일시·장소·이임자·취임자·순서 + 예배 개요 박스</span></div>
+</div>
+
+<h2>작성 원칙 요약</h2>
+<table>
+<tr><td>① 취재 자료에 없는 사실·발언은 쓰지 않는다 · ② 존칭(목사님·장로님) 금지, 첫 소개 때 교회·직책 표기 · ③ 직접 인용은 녹취와 대조 · ④ 확인 안 된 정보는 '확인 필요' 표시 후 발송 전 해결 · ⑤ 사진 번호·파일명은 발행 본문에 노출하지 않음</td></tr>
+</table>
+
+<h2>바로가기</h2>
+<div class="cards">
+  <a class="card" href="https://ccn24.com/"><b>처치앤시민신문 홈</b><span>ccn24.com</span></a>
+  <a class="card" href="https://ccn24.com/member/login"><b>로그인</b><span>ccn24.com/member/login</span></a>
+  <a class="card" href="https://dongjin0191.github.io/rapa-schedule/"><b>라파일정표</b><span>취재 일정 확인</span></a>
+  <a class="card" href="https://dongjin0191.github.io/rapa/"><b>라파올</b><span>전체 대시보드</span></a>
+</div>
+</main></body></html>
