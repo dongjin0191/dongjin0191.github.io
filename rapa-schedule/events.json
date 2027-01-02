@@ -25,15 +25,15 @@
     {"date": "2026-12-22", "time": "11:00", "endTime": "12:00", "title": "동기연 연말송년회", "cat": "d"},
     {"date": "2026-12-28", "time": "11:00", "endTime": "12:00", "title": "화기총 이취임식 (서신감리교회)", "cat": "h", "short": "화기총 이취임식 오전11시"},
     {"date": "2026-12-30", "time": "10:00", "endTime": "11:00", "title": "풍선 배송 - 수원초 (시간 미확정)", "cat": "p", "short": "풍선배송 수원초 10시"},
-    {"date": "2027-01-05", "title": "화기총MT(세미나)", "cat": "h", "short": "화기총 MT"},
-    {"date": "2027-01-09", "title": "시화산노회 신년회", "cat": "n", "short": "노회 신년회"},
-    {"date": "2027-01-11", "time": "11:00", "endTime": "12:00", "title": "남부시찰신년회", "cat": "n", "short": "남부시찰 신년회 11시"},
-    {"date": "2027-01-14", "title": "화기총 연석회의", "cat": "h", "short": "화기총 연석회의"},
-    {"date": "2027-01-16", "time": "11:00", "endTime": "12:00", "title": "한어협총회", "cat": "p"},
-    {"date": "2027-01-18", "title": "CCN 화성예배", "cat": "h", "short": "CCN 화성예배"},
-    {"date": "2027-01-19", "time": "11:00", "endTime": "12:00", "title": "동기연신년회", "cat": "d", "short": "동기연 신년회 11시"},
-    {"date": "2027-01-26", "title": "합동모임 신년회", "cat": "d", "short": "합동모임 신년회"},
-    {"date": "2027-01-29", "until": "2027-01-30", "time": "08:00", "title": "용인캠프", "cat": "p", "short": "용인캠프"},
-    {"date": "2027-02-28", "time": "08:00", "endTime": "09:00", "title": "화기총3.1절", "cat": "h"}
+    {"date": "2027-01-05", "title": "화기총MT(세미나)", "cat": "h", "short": "화기총 MT", "gid": "snmnunqh4lct18oing0okei14s"},
+    {"date": "2027-01-09", "title": "시화산노회 신년회", "cat": "n", "short": "노회 신년회", "gid": "1kmfudh21o5u17dt0t9t6tnsv4"},
+    {"date": "2027-01-11", "time": "11:00", "endTime": "12:00", "title": "남부시찰신년회", "cat": "n", "short": "남부시찰 신년회 11시", "gid": "6kpm8c3169j36b9pc4rm8b9kcdh3abb2ccs3cbb2ccpj2dj170sjgo9g60"},
+    {"date": "2027-01-14", "title": "화기총 연석회의", "cat": "h", "short": "화기총 연석회의", "gid": "tvr9ktm15okkuqlgmuhgetjq00"},
+    {"date": "2027-01-16", "time": "11:00", "endTime": "12:00", "title": "한어협총회", "cat": "p", "short": "한어협총회 11시", "gid": "6gsj6phkc8rj0bb46srm4b9kc4sjebb171h34b9ic8pjaohlckpj6ohgc8"},
+    {"date": "2027-01-18", "title": "CCN 화성예배", "cat": "h", "short": "CCN 화성예배", "gid": "5330pghe2lnr47geuqjje9mvc8"},
+    {"date": "2027-01-19", "time": "11:00", "endTime": "12:00", "title": "동기연신년회", "cat": "d", "short": "동기연 신년회 11시", "gid": "6di32phkcoqm2b9o74p3gb9kclh6cbb1cgpmab9mcko3ap3664qm6dpm6s"},
+    {"date": "2027-01-26", "title": "합동모임 신년회", "cat": "d", "short": "합동모임 신년회", "gid": "55hgr9pqqlhbn9m0r6a2cci6fk"},
+    {"date": "2027-01-29", "until": "2027-01-30", "time": "08:00", "title": "용인캠프", "cat": "p", "short": "용인캠프", "gid": "64o6adhi6lijgbb464o64b9kc5h68b9o6tj38b9p69j64d9j69imaob56c"},
+    {"date": "2027-02-28", "time": "08:00", "endTime": "09:00", "title": "화기총3.1절", "cat": "h", "gid": "6ksm4d3164sm6bb268r3ib9k6hi3gbb16com8b9hcos3go9hcli6cphh6s"}
   ]
 }
